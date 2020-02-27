@@ -1,0 +1,26 @@
+.container {
+  display: flex;
+}
+
+.container__position {
+  min-width: 30rem;
+  max-width: 30vw;
+  padding: 0 1rem;
+  max-height: 100vh;
+  overflow-y: scroll;
+  overflow-x: visible;
+  padding-right: 5rem;
+
+  .position {
+    margin-top: 1rem;
+
+    &:last-of-type {
+      margin-bottom: 1rem;
+    }
+  }
+}
+
+.container__info {
+  padding-right: 5rem;
+  flex: 1;
+}

@@ -1,24 +1,50 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React, { useContext } from "react";
+
+import { Context } from "./state/index";
+
+import Position from "./components/position";
+import AddPosition from "./components/add-position";
+import PositionDetail from "./components/position-detail";
+import AccountOverview from "./components/account-overview";
+
+import { sleep } from "./lib/helpers/sleep-helper";
+
+import { IPosition } from "./state/position";
+
+import "./styles/container.scss";
 
 function App() {
+  const { state } = useContext(Context);
+
+  function renderPositions() {
+    if (!state.positionData.data.positions.length) return;
+
+    const sortedPositions = state.positionData.data?.positions?.sort(
+      (positionOne: IPosition, positionTwo: IPosition) => {
+        if (positionOne.addedAt > positionTwo.addedAt) return -1;
+        if (positionOne.addedAt < positionTwo.addedAt) return 1;
+        return 0;
+      }
+    );
+
+    return sortedPositions.map(position => {
+      return <Position {...position} key={position.symbol} />;
+    });
+  }
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="container">
+      <section className="container__position">
+        <AddPosition />
+        {renderPositions()}
+      </section>
+      <section className="container__info">
+        {state.positionData.data.currentPosition ? (
+          <PositionDetail {...state.positionData.data.currentPosition} />
+        ) : (
+          <AccountOverview />
+        )}
+      </section>
     </div>
   );
 }

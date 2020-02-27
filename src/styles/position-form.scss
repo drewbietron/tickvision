@@ -1,0 +1,88 @@
+@import "./variables.scss";
+
+.position-form__form {
+  width: 100%;
+  max-width: 30rem;
+  padding: 1rem;
+
+  input {
+    font-family: $copy-font;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  ::placeholder {
+    font-size: 1rem;
+    /* Chrome, Firefox, Opera, Safari 10.1+ */
+    color: #b5b5b5;
+  }
+
+  label {
+    color: white;
+    font-family: $copy-font;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+}
+
+button.position-form__button {
+  font-family: $copy-font;
+  padding: 1rem;
+  background: white;
+  color: black;
+
+  &:disabled {
+    color: #555555;
+    opacity: 0.75;
+  }
+
+  &--add {
+    background: black;
+    color: white;
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+  }
+
+  &--submit {
+  }
+
+  &--close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+.position-form__container {
+  position: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  background: rgba(0, 0, 0, 1);
+}
+
+.position-form__file {
+  width: 0.1px;
+  height: 0.1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: -1;
+}
+
+.position-form__file + label {
+  background: white;
+  padding: 1rem;
+  color: black;
+  display: inline-block;
+  margin-left: 1rem;
+  cursor: pointer;
+}

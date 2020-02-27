@@ -1,0 +1,29 @@
+@mixin animate-skeleton($duration: 1s) {
+  background: linear-gradient(214deg, white, #e8e8e8);
+  background-size: 400% 400%;
+  -webkit-animation: Skeleton $duration ease infinite;
+  -moz-animation: Skeleton $duration ease infinite;
+  animation: Skeleton $duration ease infinite;
+  @-webkit-keyframes Skeleton {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+  @keyframes Skeleton {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+}
