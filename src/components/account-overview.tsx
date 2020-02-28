@@ -4,60 +4,42 @@ import { Context } from "../state";
 import { numberWithCommas } from "../lib/helpers/number-helper";
 
 export default function AccountOverview() {
-  const { state, dispatch } = useContext(Context);
+  const { state } = useContext(Context);
 
-  const [accountTotal, updateAccountTotal] = useState(0.0);
-  const [returnTotal, updateReturnTotal] = useState(0.0);
+  function totalPositions() {
+    return state.positionData.data.positions.length;
+  }
 
-  useEffect(() => {
-    const totalReturns = state.positionData.data.positions.map(
-      position => position.totalReturn
-    );
-    const totalEquity = state.positionData.data.positions.map(
-      position => position.equity
-    );
-    console.log(totalReturns);
-    console.log(totalEquity);
-    console.log(state.positionData.data.positions);
-    updateReturnTotal(
-      totalReturns
-        .filter(n => !!n)
-        .reduce((a: any, b: any) => parseFloat(a) + parseFloat(b), 0)
-    );
-    updateAccountTotal(
-      totalEquity
-        .filter(n => !!n)
-        .reduce((a: any, b: any) => parseFloat(a) + parseFloat(b), 0)
-    );
-  }, [
-    state.positionData.data.positions.map(position => position.currentPrice)
-  ]);
-  console.log(accountTotal);
+  function sum(array: any[], key: any) {
+    return array.reduce((a: any, b: any) => a + (b[key] || 0), 0);
+  }
 
-  function renderTotal(type: "totalReturn" | "equity") {
-    state.positionData.data.positions.forEach(position => {
-      if (isNaN(position[type])) return;
-      console.log(position.symbol, position[type]);
-    });
+  function renderTotalEquity() {
+    return numberWithCommas(sum(state.positionData.data.positions, "equity"));
+  }
+
+  function renderTotalReturn() {
+    if (!totalPositions()) return;
 
     return numberWithCommas(
-      type === "totalReturn" ? returnTotal : accountTotal
+      sum(state.positionData.data.positions, "totalReturn")
     );
   }
+
   return (
     <section className="account">
       <figure>
         <div>
           <h2>Overall Return</h2>
-          <h3>{renderTotal("totalReturn")}</h3>
+          <h3>{renderTotalReturn()}</h3>
         </div>
         <div>
           <h2>Account Equity</h2>
-          <h3>{renderTotal("equity")}</h3>
+          <h3>{renderTotalEquity()}</h3>
         </div>
         <div>
           <h2>Total Positions</h2>
-          <h3>{state.positionData.data.positions.length.toString()}</h3>
+          <h3>{totalPositions().toString()}</h3>
         </div>
       </figure>
     </section>

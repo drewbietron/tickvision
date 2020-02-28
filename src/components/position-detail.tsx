@@ -49,7 +49,6 @@ export default function PositionDetail(props: IPosition) {
     if (loading || companyDetails?.ticker === props.symbol) return;
     setLoading(true);
     setCompanyDetails(null);
-    console.log("here fetching", props.symbol);
 
     try {
       const resp = await fetchV1Api(props.symbol, "company");

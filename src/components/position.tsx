@@ -6,14 +6,16 @@ import { Context, EActionType } from "../state";
 import { fetchV1Api } from "../actions/finnhub";
 import { numberWithCommas } from "../lib/helpers/number-helper";
 
-export default function Position(props: IPosition) {
+export default function Position(
+  props: IPosition & { sort: "price" | "return" | "equity" | "added" }
+) {
   const { dispatch } = useContext(Context);
 
   const [loadedQuote, setLoadedQuote] = useState("");
   const [loading, setLoading] = useState(false);
   const [currentActiveValue, setCurrentActiveValue] = useState<
-    "price" | "return" | "equity"
-  >("return");
+    "price" | "return" | "equity" | "added"
+  >(props.sort);
   function loaded() {
     return !!props.currentPrice;
   }
@@ -22,13 +24,16 @@ export default function Position(props: IPosition) {
     loadPositionQuote();
   }, [props.symbol]);
 
+  useEffect(() => {
+    setCurrentActiveValue(props.sort !== "added" ? props.sort : "price");
+  }, [props.sort]);
+
   async function loadPositionQuote() {
     if (loading || loadedQuote === props.symbol || props.loading) return;
 
     setLoading(true);
     try {
       const resp = await fetchV1Api(props.symbol);
-      console.log(resp);
       await dispatch({
         type: EActionType.POSITION__UPDATE_POSITION,
         payload: { symbol: props.symbol, currentPrice: resp.c, loading: true }

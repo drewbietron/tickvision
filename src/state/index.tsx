@@ -1,10 +1,12 @@
-import React, { useState } from "react";
-import { IPosition, IPositionData, IFinnhubPosition } from "./position";
+import React from "react";
+import { IPositionData } from "./position";
 
 import { removeItemFromArray } from "../lib/helpers/array-helper";
 
+import FinnhubClient from "../components/finnhub-client";
+
 interface IState {
-  finnhubClient: WebSocket;
+  finnhubClientInitialized: boolean;
   positionData: IPositionData;
 }
 
@@ -12,7 +14,8 @@ export enum EActionType {
   POSITION__ADD_POSITION = "POSITION__ADD_POSITION",
   POSITION__REMOVE_POSITION = "POSITION__REMOVE_POSITION",
   POSITION__UPDATE_POSITION = "POSITION__UPDATE_POSITION",
-  POSITION__UPDATE_CURRENT_POSITION = "POSITION__UPDATE_CURRENT_POSITION"
+  POSITION__UPDATE_CURRENT_POSITION = "POSITION__UPDATE_CURRENT_POSITION",
+  FINNHUBCLIENT__SET_INITIALIZED = "FINNHUBCLIENT__SET_INITIALIZED"
 }
 
 export interface Action<Payload> {
@@ -22,9 +25,7 @@ export interface Action<Payload> {
 }
 
 let initialState: IState = {
-  finnhubClient: new WebSocket(
-    "wss://ws.finnhub.io?token=bp8pikfrh5racm7obulg"
-  ),
+  finnhubClientInitialized: false,
   positionData: {
     loading: true,
     data: {
@@ -37,78 +38,34 @@ let initialState: IState = {
 let dispatch = (a: Action<any>) => {};
 let Context = React.createContext({ state: initialState, dispatch });
 
-function equity(state: IState, action: Action<IPosition & IFinnhubPosition>) {
-  const symbol = action.payload?.s || action.payload?.symbol;
-  const currentPosition = state.positionData.data.positions.find(
-    p => p.symbol === symbol
-  );
-
-  if (currentPosition?.currentPrice && currentPosition.totalShares) {
-    return (
-      currentPosition?.currentPrice * currentPosition?.totalShares
-    ).toFixed(2);
-  }
-
-  if (
-    (action.payload?.p || action.payload?.currentPrice) &&
-    currentPosition?.totalShares
-  ) {
-    return (
-      (action.payload?.p || action.payload.currentPrice) *
-      currentPosition?.totalShares
-    ).toFixed(2);
-  }
+function equity(currentPrice: number, totalShares: number) {
+  return currentPrice * totalShares;
 }
 
-function contributedEquity(
-  state: IState,
-  action: Action<IPosition & IFinnhubPosition>
-) {
-  const symbol = action.payload?.s || action.payload?.symbol;
-  const currentPosition = state.positionData.data.positions.find(
-    p => p.symbol === symbol
-  );
+function contributedEquity(averageCost: number, totalShares: number) {
+  if (!averageCost) return 0;
 
-  if (currentPosition?.averageCost && currentPosition.totalShares) {
-    return (
-      currentPosition?.averageCost * currentPosition?.totalShares
-    ).toFixed(2);
-  }
-
-  return 0;
+  return averageCost * totalShares;
 }
 
 function totalReturn(
-  state: IState,
-  action: Action<IPosition & IFinnhubPosition>
+  currentPrice: number,
+  totalShares: number,
+  averageCost: number
 ) {
-  const currentEquity: any = contributedEquity(state, action);
-
-  const symbol = action.payload?.s || action.payload?.symbol;
-  const currentPosition = state.positionData.data.positions.find(
-    p => p.symbol === symbol
+  return (
+    equity(currentPrice, totalShares) -
+    contributedEquity(averageCost, totalShares)
   );
-
-  if (action.payload?.p && action.payload.totalShares) {
-    return (
-      (action.payload.p || action.payload.currentPrice) *
-        action.payload.totalShares -
-      currentEquity
-    ).toFixed(2);
-  } else if (
-    (action.payload?.p || action.payload?.currentPrice) &&
-    currentPosition
-  ) {
-    return (
-      (action.payload.p || action.payload.currentPrice) *
-        currentPosition?.totalShares -
-      currentEquity
-    ).toFixed(2);
-  }
 }
 
 function reducer(state: IState, action: Action<any>): IState {
   switch (action.type) {
+    case EActionType.FINNHUBCLIENT__SET_INITIALIZED:
+      return {
+        ...state,
+        finnhubClientInitialized: true
+      };
     case EActionType.POSITION__ADD_POSITION:
       const newPositions = state.positionData.data.positions.concat({
         ...action.payload,
@@ -152,8 +109,35 @@ function reducer(state: IState, action: Action<any>): IState {
         }
       };
     case EActionType.POSITION__UPDATE_POSITION:
-      const symbol = action.payload.s || action.payload.symbol;
       if (!action.payload) return state;
+      const symbol = action.payload.s || action.payload.symbol;
+      const currentPosition = state.positionData.data.positions.find(
+        p => p.symbol === symbol
+      );
+      let currentPrice = action.payload.p || action.payload.currentPrice;
+      const averageCost =
+        action.payload.averageCost || currentPosition?.averageCost;
+      const totalShares =
+        action.payload.totalShares || currentPosition?.totalShares;
+
+      const positions = state.positionData.data?.positions?.map(position => {
+        return position.symbol === symbol
+          ? {
+              ...position,
+              ...action.payload,
+              symbol,
+              currentPrice,
+              contributedEquity: contributedEquity(averageCost, totalShares),
+              equity: equity(currentPrice, totalShares),
+              totalReturn: totalReturn(currentPrice, totalShares, averageCost),
+              loading: false
+            }
+          : {
+              ...position,
+              subscribed: true,
+              loading: false
+            };
+      });
 
       return {
         ...state,
@@ -161,28 +145,7 @@ function reducer(state: IState, action: Action<any>): IState {
           loading: false,
           data: {
             ...state.positionData.data,
-            positions: state.positionData.data?.positions?.map(position => {
-              return position.symbol === symbol
-                ? {
-                    ...position,
-                    ...action.payload,
-                    symbol,
-                    subscribed: true,
-                    currentPrice:
-                      (action.payload.p && action.payload.p) ||
-                      (action.payload.currentPrice &&
-                        action.payload.currentPrice),
-                    contributedEquity: contributedEquity(state, action),
-                    equity: equity(state, action),
-                    totalReturn: totalReturn(state, action),
-                    loading: false
-                  }
-                : {
-                    ...position,
-                    subscribed: true,
-                    loading: false
-                  };
-            })
+            positions
           }
         }
       };
@@ -190,50 +153,19 @@ function reducer(state: IState, action: Action<any>): IState {
       return state;
   }
 }
-async function handleSocketUpdates(
-  state: IState,
-  dispatch: React.Dispatch<Action<any>>,
-  setClientInitialized: any
-) {
-  await setClientInitialized(true);
-
-  state.finnhubClient.addEventListener("message", async (event: any) => {
-    const messagePayload = JSON.parse(event.data)?.data;
-    if (!messagePayload || !messagePayload.length) {
-      return;
-    }
-    const payload = messagePayload[0];
-
-    await dispatch({
-      type: EActionType.POSITION__UPDATE_POSITION,
-      payload: { ...payload, loading: true }
-    });
-  });
-
-  state.finnhubClient.addEventListener("open", async event => {
-    console.log("Server connection open");
-  });
-
-  state.finnhubClient.addEventListener("error", event => {
-    console.log("Error from server ", event);
-  });
-
-  state.finnhubClient.addEventListener("close", event => {
-    console.log("Server connection closed ", event);
-  });
-}
 
 function ContextProvider(props: { children: React.ReactNode }) {
   // [A]
   let [state, dispatch] = React.useReducer(reducer, initialState);
   let value = { state, dispatch };
-  const [clientInitialized, setClientInitialized] = useState(false);
-
-  !clientInitialized &&
-    handleSocketUpdates(state, dispatch, setClientInitialized);
 
   // [B]
-  return <Context.Provider value={value}>{props.children}</Context.Provider>;
+  return (
+    <Context.Provider value={value}>
+      <FinnhubClient />
+      {props.children}
+    </Context.Provider>
+  );
 }
 
 let ContextConsumer = Context.Consumer;

@@ -18,7 +18,7 @@ export async function fetchV1Api(
   }
   try {
     const req = await fetch(
-      `https://finnhub.io/api/v1/${url}?symbol=${stockSymbol}&token=bp8pikfrh5racm7obulg`
+      `https://finnhub.io/api/v1/${url}?symbol=${stockSymbol}&token=${process.env.REACT_APP_FINNHUB_TOKEN}`
     );
 
     if (req.status === 200) {
@@ -28,7 +28,7 @@ export async function fetchV1Api(
       throw new Error("Exceeded API Limit. Hang tight");
     }
   } catch (e) {
-    console.error("Error with V1 Finnhubb", e);
+    console.error("Error with V1 Finnhub", e);
     throw new Error(e);
   }
 }

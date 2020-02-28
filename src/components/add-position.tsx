@@ -4,7 +4,7 @@ import Papa from "papaparse";
 
 import "../styles/position-form.scss";
 import { IPosition } from "../state/position";
-import { sleep } from "../lib/helpers/sleep-helper";
+import { client } from "./finnhub-client";
 
 export default function AddPosition() {
   const { state, dispatch } = useContext(Context);
@@ -67,7 +67,9 @@ export default function AddPosition() {
     });
 
     try {
-      state.finnhubClient.send(payload);
+      if (state.finnhubClientInitialized) {
+        client.send(payload);
+      }
       console.log(`Subscribing to`, symbolToAdd);
     } catch (e) {
       console.error(`Error subscribing to ${symbolToAdd}`, e);
@@ -102,7 +104,7 @@ export default function AddPosition() {
             totalShares: result[1],
             averageCost: result[2]
           });
-        }, index * 125);
+        }, index * 250);
       }
 
       return false;
