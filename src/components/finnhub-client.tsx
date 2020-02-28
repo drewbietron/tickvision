@@ -12,7 +12,6 @@ export default function FinnhubClient() {
 
   useEffect(() => {
     if (!process.env.REACT_APP_FINNHUB_TOKEN) {
-      console.log(process.env);
       throw new Error(
         "No Finnhub API token.  Run yarn start with the environment variable REACT_APP_FINNHUB_TOKEN set"
       );
