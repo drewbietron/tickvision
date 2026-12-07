@@ -31,6 +31,7 @@
       <a href="#how">How it works</a>
       <a href="#honest">Guardrails</a>
       <a href="#features">Features</a>
+      <a href="#topstep">Topstep</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-ghost btn-sm" href="https://github.com/drewbietron/tickvision">
@@ -208,6 +209,28 @@
       </div>
     </section>
 
+    <!-- TOPSTEP -->
+    <section id="topstep" class="section split">
+      <div class="reveal">
+        <p class="kicker">Works with Topstep</p>
+        <h2>Built for Topstep accounts, through the TopstepX API.</h2>
+        <p class="sub">
+          Tick Vision connects to your own Topstep accounts with an API key you get
+          from TopstepX. Topstep says custom automated strategies are allowed through
+          that API, with high-frequency trading prohibited.
+          <a href="https://help.topstep.com/en/articles/11187768-topstepx-api-access">Read Topstep's API page</a>.
+        </p>
+        <p class="req">Tick Vision is independent. It is not affiliated with, endorsed by or sponsored by Topstep or ProjectX.</p>
+      </div>
+      <ul class="checks reveal">
+        <li><span class="tick"></span><div><strong>Your accounts, your key.</strong> Practice, Trading Combine and Express Funded accounts, with your own TopstepX API subscription. Live Funded accounts are refused.</div></li>
+        <li><span class="tick"></span><div><strong>Only the accounts you list.</strong> It never touches an account you haven't named, so you can keep trading others by hand.</div></li>
+        <li><span class="tick"></span><div><strong>Account rules built in.</strong> Daily loss limits, trailing drawdown and session close, checked before every order.</div></li>
+        <li><span class="tick"></span><div><strong>On your own computer.</strong> Topstep's terms prohibit trading from a VPS, VPN or remote server. Tick Vision runs on your Mac and refuses live orders while it detects a VPN.</div></li>
+        <li><span class="tick"></span><div><strong>Your own strategies.</strong> Topstep's terms prohibit trading in concert with others, including running the same strategy as other traders. Bring your own rules; don't copy someone else's setup.</div></li>
+      </ul>
+    </section>
+
     <!-- QUICK START -->
     <section id="start" class="section split">
       <div class="reveal">
@@ -220,6 +243,7 @@
           say <em>"set this up for me."</em>
         </p>
         <p class="req">Needs a Mac and <a href="https://bun.sh">Bun</a>. Real prices need your own broker API access and an <a href="https://openrouter.ai">OpenRouter</a> key.</p>
+        <p class="req"><strong>Bring your own history.</strong> No price data is bundled; exchange data can't be redistributed. To backtest on past years, run <code>bun run import-history</code> with your own <a href="https://databento.com">Databento</a> key: it shows the price before buying anything. New Databento accounts come with $125 of credit, enough for years of a few markets. Without it, everything else still works on live prices.</p>
       </div>
       <div class="terminal reveal">
         <div class="term-bar">
@@ -268,6 +292,10 @@ bun run demo">Copy</button>
         <details>
           <summary>Where do my keys and data go?</summary>
           <p>Nowhere but your computer. Keys live in a local <code>.env</code> file; data and logs stay on your disk. It talks only to the services you configure. There's no Tick Vision server.</p>
+        </details>
+        <details>
+          <summary>Does it come with historical data?</summary>
+          <p>No. Exchange price data is licensed and can't be bundled or shared. You buy your own from Databento with <code>bun run import-history</code>, which shows the cost before buying and stores the data only on your disk. New Databento accounts include $125 of credit, which covers years of history for a handful of markets; all 36 markets back to 2017 costs a few hundred dollars. The demo needs no data at all, and forward testing runs on live prices from your broker.</p>
         </details>
         <details>
           <summary>Which brokers does it work with?</summary>
