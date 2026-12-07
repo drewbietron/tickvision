@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="control-token" content="__CONTROL_TOKEN__" />
+    <title>Tick Vision Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <header class="hud-top">
+      <div class="brand">
+        <svg class="reactor" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" class="reactor-ring" />
+          <circle cx="24" cy="24" r="17" class="reactor-dash spin" />
+          <circle cx="24" cy="24" r="11" class="reactor-ring" />
+          <path d="M24 13 L33.5 29.5 L14.5 29.5 Z" class="reactor-core" />
+          <circle cx="24" cy="24" r="3.2" class="reactor-heart" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">MARKET<b>·</b>AI</span>
+          <span class="brand-sub">AUTONOMOUS FUTURES CONSOLE</span>
+        </div>
+      </div>
+      <div id="chips" class="chips" aria-label="System status"></div>
+      <div class="time-block">
+        <div class="phase">
+          <span id="phase-label">—</span>
+          <span id="phase-next"></span>
+        </div>
+        <div class="clock"><span id="clock">--:--:--</span><span class="clock-zone">CT</span></div>
+        <span id="ask-slot"></span>
+        <a class="controls-link" href="/classic" title="Account, settings, payouts, pause and kill switch">CONTROLS&nbsp;↗</a>
+      </div>
+    </header>
+
+    <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+    <main class="deck">
+      <aside class="rail" aria-label="Account">
+        <section class="panel core">
+          <header class="panel-head">
+            <span class="panel-code">01</span>
+            <h2>Today</h2>
+            <span id="core-account" class="panel-aside"></span>
+          </header>
+          <div id="core" class="core-body"></div>
+        </section>
+        <section class="panel">
+          <header class="panel-head"><span class="panel-code">02</span><h2>Guardrails</h2></header>
+          <div id="guards" class="meters"></div>
+        </section>
+        <section class="panel">
+          <header class="panel-head">
+            <span class="panel-code">03</span><h2>Program</h2>
+            <span id="program-stage" class="panel-aside"></span>
+          </header>
+          <div id="program"></div>
+        </section>
+        <section class="panel grow">
+          <header class="panel-head">
+            <span class="panel-code">04</span><h2>Positions</h2>
+            <span id="positions-count" class="panel-aside"></span>
+          </header>
+          <div id="positions" class="scroll"></div>
+        </section>
+      </aside>
+
+      <section class="stage" aria-label="Views">
+        <nav id="tabs" class="tabs" role="tablist" aria-label="Views"></nav>
+        <div id="views" class="views"></div>
+      </section>
+
+      <aside class="rail" aria-label="Markets and activity">
+        <section class="panel grow grow-more">
+          <header class="panel-head"><span class="panel-code">05</span><h2>Markets</h2></header>
+          <div id="markets" class="markets scroll"></div>
+        </section>
+        <section class="panel">
+          <header class="panel-head"><span class="panel-code">06</span><h2>Next releases</h2></header>
+          <div id="releases"></div>
+        </section>
+        <section class="panel grow">
+          <header class="panel-head"><span class="panel-code">07</span><h2>Activity</h2></header>
+          <div id="activity" class="scroll log"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer id="bus" class="bus" aria-label="System readings"></footer>
+
+    <div id="voice-slot"></div>
+    <div id="tip" class="tip" role="tooltip" hidden></div>
+
+    <script src="/vendor/lightweight-charts.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tick Vision: test your futures strategies like you mean it</title>
+  <meta name="description" content="Tick Vision is a free, open-source lab for futures traders. Backtest your own strategy rules on years of history, follow them forward on live prices, and run them on your own account only if you choose. On your own Mac." />
+  <meta name="theme-color" content="#06080b" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="canonical" href="https://tickvision.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://tickvision.com/" />
+  <meta property="og:title" content="Tick Vision: test your futures strategies like you mean it" />
+  <meta property="og:description" content="Free, open-source backtesting and forward testing for your own futures strategies. Runs on your Mac. Not financial advice." />
+  <meta property="og:image" content="https://tickvision.com/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="notice-bar" role="note">
+    <strong>Software, not advice.</strong> Tick Vision sends no signals and promises no results.
+    <a href="#disclaimer">Read the disclaimer</a>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="/" aria-label="Tick Vision home">
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      <span>Tick Vision</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#honest">Guardrails</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/drewbietron/tickvision">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <canvas id="tape" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <p class="eyebrow"><span class="dot"></span> Free · Open source · Runs on your Mac</p>
+        <h1>Your strategy.<br /><span class="grad">Every tick.</span><br />No illusions.</h1>
+        <p class="lede">
+          Tick Vision is an open-source lab for futures traders. Write your rules,
+          backtest them on years of history, follow them forward on live prices,
+          and, only when you say so, run them on your own account.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#start">Get started free</a>
+          <a class="btn btn-ghost" href="#how">See how it works</a>
+        </div>
+        <p class="hero-foot">MIT licensed · No account · No server · No telemetry</p>
+      </div>
+      <p class="tape-caption">Illustration. Random prices, not market data.</p>
+    </section>
+
+    <!-- MARKETS MARQUEE -->
+    <section class="marquee" aria-label="Futures markets it can watch">
+      <div class="marquee-track">
+        <span>NQ</span><span>ES</span><span>YM</span><span>RTY</span><span>CL</span><span>NG</span><span>GC</span><span>SI</span><span>HG</span><span>PL</span><span>ZN</span><span>ZB</span><span>ZF</span><span>ZT</span><span>6E</span><span>6B</span><span>6J</span><span>6A</span><span>ZC</span><span>ZW</span><span>ZS</span><span>LE</span><span>HE</span><span>BTC</span><span>ETH</span><span>NKD</span>
+        <span>NQ</span><span>ES</span><span>YM</span><span>RTY</span><span>CL</span><span>NG</span><span>GC</span><span>SI</span><span>HG</span><span>PL</span><span>ZN</span><span>ZB</span><span>ZF</span><span>ZT</span><span>6E</span><span>6B</span><span>6J</span><span>6A</span><span>ZC</span><span>ZW</span><span>ZS</span><span>LE</span><span>HE</span><span>BTC</span><span>ETH</span><span>NKD</span>
+      </div>
+    </section>
+
+    <!-- PITCH -->
+    <section class="pitch reveal">
+      <p class="big">
+        Most strategy tools are built to make backtests look good.
+        <span class="hl">Tick Vision is built to find out whether they are.</span>
+      </p>
+    </section>
+
+    <!-- PIPELINE -->
+    <section id="how" class="section">
+      <div class="section-head reveal">
+        <p class="kicker">How it works</p>
+        <h2>From an idea to an order, with a gate at every step.</h2>
+        <p class="sub">Each stage has to be passed before the next one sees it. Nothing skips the line.</p>
+      </div>
+      <ol class="pipeline">
+        <li class="stage reveal">
+          <span class="num">01</span>
+          <h3>Your rules</h3>
+          <p>Write a strategy as rules, or describe it in plain words and let an AI model you pick draft the rules for you to check.</p>
+        </li>
+        <li class="stage reveal">
+          <span class="num">02</span>
+          <h3>Backtest</h3>
+          <p>Run it over stored history with pessimistic fills, part of the data held back, and a bar for luck that rises with every experiment.</p>
+        </li>
+        <li class="stage reveal">
+          <span class="num">03</span>
+          <h3>Forward test</h3>
+          <p>Follow it on live prices with simulated fills. Every setup is tracked to its outcome, taken or not, so the record can't be cherry-picked.</p>
+        </li>
+        <li class="stage reveal">
+          <span class="num">04</span>
+          <h3>AI review</h3>
+          <p>A model you choose checks each setup against your rules and writes down why. It can skip or shrink a trade. It can never enlarge one.</p>
+        </li>
+        <li class="stage reveal">
+          <span class="num">05</span>
+          <h3>Risk limits</h3>
+          <p>Plain code, your numbers, no AI. Daily loss, drawdown, size. Nothing overrides them.</p>
+        </li>
+        <li class="stage reveal">
+          <span class="num">06</span>
+          <h3>Orders</h3>
+          <p>Simulated fills by default. Real orders only on accounts you list, and only after you type <code>live</code>.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- HONEST -->
+    <section id="honest" class="section split">
+      <div class="reveal">
+        <p class="kicker">Guardrails</p>
+        <h2>It's hard to fool, including when you're the one fooling it.</h2>
+        <p class="sub">
+          Try enough variations and one of them will look brilliant by accident.
+          Tick Vision assumes that's what happened until the numbers prove otherwise.
+        </p>
+      </div>
+      <ul class="checks reveal">
+        <li><span class="tick"></span><div><strong>Held-back data.</strong> Part of the history is kept out of sight while you build, then used to grade you.</div></li>
+        <li><span class="tick"></span><div><strong>A rising bar.</strong> Every experiment you run raises the bar for luck on the next one.</div></li>
+        <li><span class="tick"></span><div><strong>Scrambled-price test.</strong> If a strategy still "works" on shuffled prices, it was never finding anything.</div></li>
+        <li><span class="tick"></span><div><strong>Pessimistic fills.</strong> Slippage and fees assumed against you, not in your favour.</div></li>
+        <li><span class="tick"></span><div><strong>Forward record first.</strong> On evaluation and funded accounts, setups become orders only after a forward record clears a fixed statistical bar.</div></li>
+        <li><span class="tick"></span><div><strong>Labelled honestly.</strong> Every backtest and simulated result is shown next to the CFTC Rule 4.41 hypothetical-performance statement.</div></li>
+      </ul>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section">
+      <div class="section-head reveal">
+        <p class="kicker">What's inside</p>
+        <h2>A full trading lab. On your desk, not in someone's cloud.</h2>
+      </div>
+      <div class="grid">
+        <article class="card reveal">
+          <div class="icon">✎</div>
+          <h3>Plain-words strategies</h3>
+          <p>Describe an idea the way you'd explain it to a friend. Get rules you can read, edit and test.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon">⟳</div>
+          <h3>Strategy lab</h3>
+          <p>Breeds variations of your strategies over the whole record and keeps only what survives the guardrails.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon">◎</div>
+          <h3>36 futures markets</h3>
+          <p>Index, energy, metals, rates, FX, grains, livestock and crypto futures. You pick which ones it watches.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon">▦</div>
+          <h3>Live console</h3>
+          <p>A local dashboard with every setup, decision and fill, and the reason behind each one.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon">⛨</div>
+          <h3>Prop-firm aware</h3>
+          <p>Understands evaluation-style account rules like daily loss limits and trailing drawdown, and refuses accounts you haven't listed.</p>
+        </article>
+        <article class="card reveal">
+          <div class="icon">⌘</div>
+          <h3>Yours, end to end</h3>
+          <p>Your keys in a local file. Your data on your disk. Your AI spend capped by you. The authors see nothing.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- IS / ISN'T -->
+    <section class="section">
+      <div class="section-head reveal">
+        <p class="kicker">Straight talk</p>
+        <h2>What it is. What it isn't.</h2>
+      </div>
+      <div class="isnt reveal">
+        <div class="col yes">
+          <h3>It is</h3>
+          <ul>
+            <li>A backtester, forward tester and order router you run yourself</li>
+            <li>A way to state your strategy as rules and see how they'd have behaved</li>
+            <li>Strict about overfitting, by design</li>
+            <li>Simulated fills by default</li>
+            <li>Free and open source under the MIT license</li>
+          </ul>
+        </div>
+        <div class="col no">
+          <h3>It isn't</h3>
+          <ul>
+            <li>A signal service, fund, advisor or hosted platform</li>
+            <li>A source of strategies. It ships none turned on</li>
+            <li>Evidence that any strategy makes money</li>
+            <li>A way to pass a prop-firm evaluation</li>
+            <li>Connected to its authors in any way</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK START -->
+    <section id="start" class="section split">
+      <div class="reveal">
+        <p class="kicker">Quick start</p>
+        <h2>Kick the tyres in two minutes.</h2>
+        <p class="sub">
+          The demo runs on made-up prices with a placeholder AI. No keys, no cost,
+          no account. When you're ready for real prices, <code>bun run setup</code>
+          walks you through each step. If you use Claude Code, open the folder and
+          say <em>"set this up for me."</em>
+        </p>
+        <p class="req">Needs a Mac and <a href="https://bun.sh">Bun</a>. Real prices need your own broker API access and an <a href="https://openrouter.ai">OpenRouter</a> key.</p>
+      </div>
+      <div class="terminal reveal">
+        <div class="term-bar">
+          <span></span><span></span><span></span>
+          <button class="copy" type="button" data-copy="curl -fsSL https://bun.sh/install | bash
+git clone https://github.com/drewbietron/tickvision && cd tickvision
+bun install
+bun run demo">Copy</button>
+        </div>
+        <pre><code><span class="c"># install Bun</span>
+<span class="p">$</span> curl -fsSL https://bun.sh/install | bash
+
+<span class="c"># get Tick Vision</span>
+<span class="p">$</span> git clone https://github.com/drewbietron/tickvision && cd tickvision
+<span class="p">$</span> bun install
+
+<span class="c"># made-up prices, no keys, no cost</span>
+<span class="p">$</span> bun run demo
+<span class="o">✓ dashboard at http://127.0.0.1:4317</span></code></pre>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section narrow">
+      <div class="section-head reveal">
+        <p class="kicker">FAQ</p>
+        <h2>Good questions.</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Is this financial advice?</summary>
+          <p>No. Tick Vision is software that tests and runs the rules you give it. It doesn't tell you what to trade, sends no signals and knows nothing about your finances. The AI review only checks setups your own strategies found against your own rules.</p>
+        </details>
+        <details>
+          <summary>Does it come with strategies?</summary>
+          <p>None turned on. A few example strategies are included so you can see the format; they load only if you switch them on, and they are not recommendations.</p>
+        </details>
+        <details>
+          <summary>Will it help me pass a prop-firm evaluation?</summary>
+          <p>Nobody can promise that, and we don't. Most people who attempt an evaluation don't pass. A strategy that clears Tick Vision's tests has passed statistical tests on hypothetical results, which is not proof it will make money.</p>
+        </details>
+        <details>
+          <summary>Can I run it on a VPS or in the cloud?</summary>
+          <p>No, and you shouldn't. Some prop firms prohibit trading from a VPS, VPN or remote server. Tick Vision is built to run on your own Mac and refuses to send live orders while it detects a VPN.</p>
+        </details>
+        <details>
+          <summary>Where do my keys and data go?</summary>
+          <p>Nowhere but your computer. Keys live in a local <code>.env</code> file; data and logs stay on your disk. It talks only to the services you configure. There's no Tick Vision server.</p>
+        </details>
+        <details>
+          <summary>Which brokers does it work with?</summary>
+          <p>Today, accounts reachable through the ProjectX Gateway API, including Topstep's programs. You need your own account and API subscription. More connectors are welcome as contributions.</p>
+        </details>
+        <details>
+          <summary>What does it cost?</summary>
+          <p>Tick Vision is free. You pay your own providers directly: your broker's API subscription, AI model calls on OpenRouter with a spending cap you set, and optional price history if you buy it.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final reveal">
+      <h2>Stop guessing whether it works.<br /><span class="grad">Find out.</span></h2>
+      <div class="cta-row center">
+        <a class="btn btn-primary" href="https://github.com/drewbietron/tickvision">Get Tick Vision on GitHub</a>
+        <a class="btn btn-ghost" href="#start">Quick start</a>
+      </div>
+    </section>
+  </main>
+
+  <footer id="disclaimer" class="footer">
+    <div class="foot-top">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="24" height="24" /><span>Tick Vision</span></a>
+      <nav aria-label="Footer">
+        <a href="https://github.com/drewbietron/tickvision">GitHub</a>
+        <a href="https://github.com/drewbietron/tickvision/blob/master/DISCLAIMER.md">Disclaimer</a>
+        <a href="https://github.com/drewbietron/tickvision/blob/master/docs/COMPLIANCE.md">Your responsibilities</a>
+        <a href="https://github.com/drewbietron/tickvision/blob/master/LICENSE">MIT License</a>
+      </nav>
+    </div>
+    <div class="legal">
+      <p><strong>Not financial advice.</strong> Tick Vision is free, open-source software that you install and run yourself. It is not investment, trading, financial, tax or legal advice, and it does not recommend any strategy, market, trade or account. Its authors are not registered as commodity trading advisors or in any other capacity, do not see your keys, accounts or orders, and are not paid for your use of it. You alone decide what it trades and whether it trades. Futures trading involves substantial risk of loss and is not suitable for everyone; you can lose more than you expect. Use it at your own risk; it is provided as is, without warranty.</p>
+      <p><strong>Hypothetical results.</strong> These results are based on simulated or hypothetical performance results that have certain inherent limitations. Unlike the results shown in an actual performance record, these results do not represent actual trading. Also, because these trades have not actually been executed, these results may have under-or over-compensated for the impact, if any, of certain market factors, such as lack of liquidity. Simulated or hypothetical trading programs in general are also subject to the fact that they are designed with the benefit of hindsight. No representation is being made that any account will or is likely to achieve profits or losses similar to these being shown.</p>
+      <p><strong>Trademarks.</strong> Topstep, ProjectX, Databento, OpenRouter, CME, Bun and the names of AI models are trademarks of their respective owners, named only to describe what this software can connect to. Tick Vision is independent and is not affiliated with, endorsed by or sponsored by any of them.</p>
+      <p class="tiny">This site uses no cookies, analytics or trackers. © 2026 Tick Vision contributors.</p>
+    </div>
+  </footer>
+
+  <script src="/main.js" defer></script>
+</body>
+</html>

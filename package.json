@@ -1,0 +1,42 @@
+{
+  "name": "tickvision",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun run src/cli.ts start",
+    "demo": "bun run src/cli.ts demo",
+    "setup": "bun run src/cli.ts setup",
+    "doctor": "bun run src/cli.ts doctor",
+    "connect": "bun run src/cli.ts connect",
+    "openrouter": "bun run src/cli.ts openrouter",
+    "backtest": "bun run src/cli.ts backtest",
+    "report": "bun run src/cli.ts report",
+    "models": "bun run src/cli.ts models",
+    "accounts": "bun run src/cli.ts accounts",
+    "ai-backtest": "bun run src/cli.ts ai-backtest",
+    "order-test": "bun run src/cli.ts order-test",
+    "import-history": "bun run src/cli.ts import-history",
+    "projection": "bun run src/cli.ts projection",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun --no-env-file test",
+    "test:integration": "RUN_INTEGRATION=1 bun test src/clients/projectx",
+    "test:watch": "bun test --watch",
+    "service:install": "bash scripts/service.sh install",
+    "service:uninstall": "bash scripts/service.sh uninstall",
+    "service:status": "bash scripts/service.sh status",
+    "service:logs": "bash scripts/service.sh logs",
+    "move:export": "bash scripts/move.sh export",
+    "move:import": "bash scripts/move.sh import"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@microsoft/signalr": "^8.0.7",
+    "lightweight-charts": "4.2.3"
+  }
+}

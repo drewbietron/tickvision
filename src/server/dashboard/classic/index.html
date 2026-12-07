@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="control-token" content="__CONTROL_TOKEN__" />
+    <title>Tick Vision · Controls</title>
+    <link rel="stylesheet" href="/classic/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">Tick Vision</span>
+        <span id="mode-badge" class="badge">…</span>
+        <span id="autonomy-badge" class="badge badge-quiet"></span>
+      </div>
+      <label class="account-picker">
+        <span class="label">Account</span>
+        <select id="account-select" aria-label="Topstep account to trade"></select>
+      </label>
+      <div id="health" class="health" aria-label="System health"></div>
+      <div class="topbar-right">
+        <span id="clock" class="clock"></span>
+        <a class="btn btn-ghost" href="/">Console</a>
+        <button id="theme-toggle" class="btn btn-ghost" type="button" aria-label="Switch theme">
+          Theme
+        </button>
+      </div>
+    </header>
+
+    <div id="account-confirm" class="confirm-bar" role="alertdialog" aria-live="assertive" hidden></div>
+    <div id="banners" class="banners" role="status" aria-live="polite"></div>
+
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-tab="account" aria-selected="false">Account</button>
+      <button class="tab" role="tab" data-tab="decisions" aria-selected="false">Decisions</button>
+      <button class="tab" role="tab" data-tab="trades" aria-selected="false">Trades</button>
+      <button class="tab" role="tab" data-tab="strategies" aria-selected="false">Strategies</button>
+      <button class="tab" role="tab" data-tab="learning" aria-selected="false">Learning</button>
+      <button class="tab" role="tab" data-tab="models" aria-selected="false">Models</button>
+      <button class="tab" role="tab" data-tab="costs" aria-selected="false">AI costs</button>
+      <button class="tab" role="tab" data-tab="news" aria-selected="false">News</button>
+      <button class="tab" role="tab" data-tab="log" aria-selected="false">Activity</button>
+    </nav>
+
+    <main>
+      <!-- ============================ OVERVIEW ============================ -->
+      <section class="panel" id="tab-overview" role="tabpanel">
+        <div class="hero-row">
+          <div class="card hero">
+            <div class="label">Profit and loss today</div>
+            <div id="hero-value" class="hero-value">—</div>
+            <div id="hero-sub" class="hero-sub"></div>
+          </div>
+          <div id="kpis" class="kpis"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Account guardrails</h2>
+              <span id="account-kind" class="muted"></span>
+            </div>
+            <div id="meters" class="meters"></div>
+            <div id="controls" class="controls"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Account equity against the loss limit</h2>
+              <button class="btn btn-ghost table-toggle" type="button" data-for="equity">Table</button>
+            </div>
+            <figure id="equity-chart" class="chart"></figure>
+          </div>
+        </div>
+
+        <div id="approvals-card" class="card" hidden>
+          <div class="card-head"><h2>Waiting for your approval</h2></div>
+          <div id="approvals" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Open positions</h2></div>
+          <div id="positions" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>What it is watching</h2>
+            <span id="briefing-when" class="muted"></span>
+          </div>
+          <p id="briefing" class="briefing"></p>
+          <div id="watchlist" class="watchlist"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 id="price-title">Price and trades</h2>
+            <div id="symbol-picker" class="segmented" role="group" aria-label="Instrument"></div>
+          </div>
+          <div id="price-legend" class="legend"></div>
+          <div id="price-chart" class="price-chart"></div>
+        </div>
+      </section>
+
+      <!-- ============================ ACCOUNT ============================ -->
+      <section class="panel" id="tab-account" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Where this account stands with Topstep</h2>
+            <span id="program-account" class="muted"></span>
+          </div>
+          <ol id="program-stages" class="stages" aria-label="Stages of the Topstep program"></ol>
+          <p id="program-objective" class="verdict"></p>
+          <div id="program-next" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 id="progress-title">Progress</h2>
+            <span id="progress-kind" class="muted"></span>
+          </div>
+          <div id="progress-meters" class="meters meters-wide"></div>
+          <div id="payout-box" class="payout-box" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>What Topstep allows right now</h2></div>
+          <p id="limits-note" class="muted"></p>
+          <div id="limits-table" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Would another account earn more?</h2>
+            <span id="growth-verdict" class="pill"></span>
+          </div>
+          <p id="growth-note" class="verdict"></p>
+          <div id="growth-facts" class="position-facts"></div>
+          <div id="growth-table" class="table-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Choices that are yours, measured on this account's results</h2>
+          </div>
+          <p id="advice-note" class="muted"></p>
+          <div class="grid-2">
+            <div>
+              <h3>How much to leave in the account after a payout</h3>
+              <p id="reserve-note" class="explain"></p>
+              <div id="reserve-table" class="table-wrap"></div>
+            </div>
+            <div>
+              <h3>Which payout path</h3>
+              <p id="path-note" class="explain"></p>
+              <div id="path-table" class="table-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Accounts on this login</h2>
+            <button id="accounts-refresh" class="btn btn-ghost" type="button">Look again</button>
+          </div>
+          <p id="accounts-intro" class="muted"></p>
+          <div id="accounts-table" class="table-wrap"></div>
+          <div id="guard" class="stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>What the engine has been told about this account</h2>
+          </div>
+          <p class="muted">
+            Read from the account's name where it says. Correct anything that is wrong: the
+            rules applied depend on it.
+          </p>
+          <form id="settings-form" class="settings" autocomplete="off"></form>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Payouts taken</h2></div>
+          <div id="payouts-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ DECISIONS ============================ -->
+      <section class="panel" id="tab-decisions" role="tabpanel" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Today's opportunities, from found to traded</h2>
+              <button class="btn btn-ghost table-toggle" type="button" data-for="funnel">Table</button>
+            </div>
+            <figure id="funnel-chart" class="chart"></figure>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>How a decision is made</h2></div>
+            <ol class="explain">
+              <li><strong>Scouts</strong> check every strategy against each new 5-minute bar. Free.</li>
+              <li><strong>The classifier</strong> (Jev) scores each opportunity using the strategy's own track record and similar past setups. About $0.00003 each.</li>
+              <li><strong>The analyst</strong> (LLM) reviews what passes and writes the reasoning. About $0.04 each.</li>
+              <li><strong>The risk engine</strong> has the final say and sets the size. Nothing overrides it.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Every opportunity and why it was or was not traded</h2>
+            <div class="segmented" id="decision-filter" role="group" aria-label="Filter">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="traded" aria-pressed="false">Traded</button>
+              <button type="button" data-filter="skipped" aria-pressed="false">Skipped</button>
+              <button type="button" data-filter="shadow" aria-pressed="false">Shadow</button>
+            </div>
+          </div>
+          <div id="decisions" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ TRADES ============================ -->
+      <section class="panel" id="tab-trades" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Profit and loss by day</h2>
+            <button class="btn btn-ghost table-toggle" type="button" data-for="daily">Table</button>
+          </div>
+          <figure id="daily-chart" class="chart"></figure>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Trades</h2></div>
+          <div id="trades" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ STRATEGIES ============================ -->
+      <section class="panel" id="tab-strategies" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Strategies</h2>
+            <span class="muted">A strategy trades real money only after it proves itself on live data.</span>
+          </div>
+          <div id="strategies" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ LEARNING ============================ -->
+      <section class="panel" id="tab-learning" role="tabpanel" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>Is the classifier right? Predicted against actual win rate</h2>
+              <button class="btn btn-ghost table-toggle" type="button" data-for="calibration">Table</button>
+            </div>
+            <div id="calibration-summary" class="summary"></div>
+            <figure id="calibration-chart" class="chart"></figure>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Lessons from its own trades</h2></div>
+            <div id="lessons" class="stack"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Research lab</h2>
+            <button id="lab-run" class="btn" type="button">Run a research cycle now</button>
+          </div>
+          <div id="lab-summary" class="summary"></div>
+          <div id="experiments" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ MODELS ============================ -->
+      <section class="panel" id="tab-models" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>Which model decides</h2>
+            <button id="models-review" class="btn" type="button">Re-examine the evidence now</button>
+          </div>
+          <div id="models-champions" class="stack"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2>What following each model's trade decisions was worth</h2>
+              <button class="btn btn-ghost table-toggle" type="button" data-for="models">Table</button>
+            </div>
+            <p class="verdict" id="models-verdict"></p>
+            <figure id="models-chart" class="chart"></figure>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>How the choice is made</h2></div>
+            <ol class="explain">
+              <li>Every opportunity the classifier passes is put to <strong>every model</strong>, word for word. Only the trusted model's answer is acted on.</li>
+              <li>Every opportunity is followed to its outcome, traded or not. Each model's answer is <strong>graded on that same outcome</strong>.</li>
+              <li>The model in use is <strong>the least expensive one that is statistically as good as the best</strong>.</li>
+              <li>It changes only when the evidence reaches the odds shown, by a test that stays valid however often it is checked.</li>
+            </ol>
+            <div id="models-replay" class="summary" style="margin-top: 14px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Trade decisions, model by model</h2></div>
+          <div id="models-entry" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Reviews of open positions, model by model</h2></div>
+          <div id="models-review-table" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Inventing strategies, model by model</h2>
+            <span class="muted">One model is asked each day, so this one is learned by trying them.</span>
+          </div>
+          <div id="models-ideation" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Changes of model</h2></div>
+          <div id="models-changes" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ COSTS ============================ -->
+      <section class="panel" id="tab-costs" role="tabpanel" hidden>
+        <div id="cost-kpis" class="kpis kpis-wide"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>AI spend by day</h2>
+            <button class="btn btn-ghost table-toggle" type="button" data-for="costs">Table</button>
+          </div>
+          <figure id="cost-chart" class="chart"></figure>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Where the money went, last 30 days</h2></div>
+          <div id="cost-table" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ============================ NEWS ============================ -->
+      <section class="panel" id="tab-news" role="tabpanel" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Scheduled releases</h2></div>
+            <div id="calendar" class="table-wrap"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Headlines, scored by the classifier</h2></div>
+            <div id="headlines" class="table-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ LOG ============================ -->
+      <section class="panel" id="tab-log" role="tabpanel" hidden>
+        <div class="card">
+          <div class="card-head"><h2>Activity</h2></div>
+          <div id="events" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="/vendor/lightweight-charts.js"></script>
+    <script type="module" src="/classic/app.js"></script>
+  </body>
+</html>
