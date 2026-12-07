@@ -16,10 +16,9 @@ How many calls there are in a month still comes from a simulated run.
 |---|---|
 | AI, typical volume, while comparing models | **$27.49** |
 | Broker API subscription (TopstepX, when last checked) | about $29 a month; check the firm's current price |
-| Electricity, a Mac running continuously | about $1 to $4 |
 | News and economic calendar | $0 (public feeds) |
 | Market data | $0 (included with the API) |
-| **Total** | **about $57 to $61** |
+| **Total** | **about $56** |
 
 One-time, in the first few days: **$14.95** to replay history.
 
