@@ -47,7 +47,7 @@ curl -fsSL https://bun.sh/install | bash      # installs Bun, which runs the eng
 Close Terminal and open it again, then:
 
 ```bash
-git clone <the repository address> tickvision
+git clone https://github.com/drewbietron/tickvision
 cd tickvision
 bun install
 bun run setup

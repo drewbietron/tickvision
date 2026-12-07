@@ -61,7 +61,7 @@ Look around first, with made-up prices, no keys and no cost:
 
 ```bash
 curl -fsSL https://bun.sh/install | bash   # installs Bun
-git clone <this repository> tickvision && cd tickvision
+git clone https://github.com/drewbietron/tickvision && cd tickvision
 bun install
 bun run demo                               # dashboard at http://127.0.0.1:4317
 ```

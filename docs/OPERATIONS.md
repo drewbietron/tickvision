@@ -348,7 +348,7 @@ rest does not. So the move carries both:
 bun run move:export             # writes ~/Desktop/market-ai-move-DATE.tgz
 
 # On the new Mac: install Bun, then
-git clone <repository> tickvision && cd tickvision
+git clone https://github.com/drewbietron/tickvision && cd tickvision
 bun run move:import ~/Downloads/market-ai-move-DATE.tgz
 ```
 
