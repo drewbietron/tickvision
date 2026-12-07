@@ -46,7 +46,7 @@
       <canvas id="tape" aria-hidden="true"></canvas>
       <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-inner">
-        <p class="eyebrow"><span class="dot"></span> Free · Open source · Runs on your Mac</p>
+        <a class="eyebrow" href="#needs"><span class="dot"></span> Works with Topstep today · More brokers coming soon</a>
         <h1>Your strategy.<br /><span class="grad">Every tick.</span><br />No illusions.</h1>
         <p class="lede">
           Tick Vision is an open-source lab for futures traders. Write your rules,
@@ -57,9 +57,47 @@
           <a class="btn btn-primary" href="#start">Get started free</a>
           <a class="btn btn-ghost" href="#how">See how it works</a>
         </div>
-        <p class="hero-foot">MIT licensed · No account · No server · No telemetry</p>
+        <p class="hero-foot">Free · MIT licensed · Runs on your Mac · Needs a Topstep API key and an OpenRouter key</p>
       </div>
       <p class="tape-caption">Illustration. Random prices, not market data.</p>
+    </section>
+
+    <!-- WHAT YOU NEED -->
+    <section id="needs" class="needs-wrap" aria-labelledby="needs-title">
+      <div class="needs-head">
+        <p class="kicker">What you need</p>
+        <h2 id="needs-title">Two keys and a Mac.</h2>
+      </div>
+      <div class="needs">
+        <article class="need">
+          <div class="need-top">
+            <span class="wordmark">Topstep</span>
+            <span class="pill live">Supported today</span>
+          </div>
+          <h3>A Topstep account with TopstepX API access</h3>
+          <p>Tick Vision trades your own Practice, Combine and Express Funded accounts through the TopstepX API. The API is a paid add-on you subscribe to yourself.</p>
+          <p class="soon"><span class="pill">Coming soon</span> More brokers and prop firms.</p>
+        </article>
+        <article class="need">
+          <div class="need-top">
+            <span class="wordmark">OpenRouter</span>
+            <span class="pill req-pill">Required</span>
+          </div>
+          <h3>An OpenRouter API key</h3>
+          <p>It powers the AI review of each setup and turns your plain-words ideas into rules. Pay-as-you-go with a spending cap you set; the docs estimate roughly $11 to $27 a month at typical use.</p>
+          <p class="soon"><a href="https://openrouter.ai">openrouter.ai</a> · <a href="https://github.com/drewbietron/tickvision/blob/master/docs/COSTS.md">cost details</a></p>
+        </article>
+        <article class="need">
+          <div class="need-top">
+            <span class="wordmark mac">macOS</span>
+            <span class="pill req-pill">Required</span>
+          </div>
+          <h3>A Mac that stays on</h3>
+          <p>It runs as a background service on your own computer, never a server, as Topstep's rules require. Price history for backtesting is optional and bought with your own Databento account.</p>
+          <p class="soon">No Tick Vision account. Nothing to pay us.</p>
+        </article>
+      </div>
+      <p class="needs-note">Topstep, TopstepX and OpenRouter are trademarks of their owners. Tick Vision is independent and not affiliated with or endorsed by them.</p>
     </section>
 
     <!-- MARKETS MARQUEE -->
