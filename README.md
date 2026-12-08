@@ -1,5 +1,19 @@
 # Tick Vision
 
+**Describe a futures strategy in plain words. Test it on years of history.
+Let what survives trade automatically on your Topstep account.**
+
+<a href="https://www.topstep.com"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site/topstep-logo.png">
+  <img src="site/topstep-logo-dark.png" alt="Works with Topstep" height="36">
+</picture></a>
+
+**Works with Topstep.** Tick Vision connects to your own Topstep account
+through Topstep's API (the ProjectX Gateway), knows the rules of the Trading
+Combine, Express Funded and Practice accounts, and sends orders only for
+strategies that have cleared its tests. Tick Vision is independent and is not
+affiliated with or endorsed by Topstep.
+
 [tickvision.com](https://tickvision.com) · [Disclaimer](DISCLAIMER.md) · [Setup](docs/SETUP.md) · [FAQ](docs/FAQ.md)
 
 An open-source, self-hosted toolkit for testing your own futures strategy
@@ -20,7 +34,7 @@ your own broker or prop firm account through its API.
 
 | It is | It is not |
 |---|---|
-| A backtester, a forward tester and an order router you run on your own Mac | A signal service, a fund, an advisor or a hosted platform |
+| A backtester, a forward tester and an order router you run on your own computer | A signal service, a fund, an advisor or a hosted platform |
 | A way to state a strategy as rules and see how those rules would have behaved | A source of strategies. It ships none turned on |
 | Strict about overfitting: held-back data, a bar that rises with every experiment, a test on scrambled prices | Evidence that any strategy makes money. Nothing here is |
 | Simulated fills by default. Real orders only when you set `TRADING_MODE=live` | A way to pass a prop firm evaluation. Most traders do not pass, and software does not change that |
@@ -57,7 +71,7 @@ in [ARCHITECTURE](docs/ARCHITECTURE.md).
 
 ## Quick start
 
-On a Mac, one line installs Bun (if needed) and Tick Vision into
+On a Mac or Linux, or Windows through WSL, one line installs Bun (if needed) and Tick Vision into
 `~/tickvision`. It asks for no keys and starts nothing
 ([read the script](site/install.sh)):
 
@@ -98,7 +112,10 @@ If you use Claude Code, open it in this folder and say "set this up for me".
 
 ## Requirements
 
-- **A Mac.** It runs as a background service on your own computer.
+- **Your own computer**: a Mac, Linux, or Windows through WSL. Never a
+  server or VPS, which Topstep prohibits. On a Mac `setup` installs it as a
+  background service that starts at login; elsewhere run `bun run start` in a
+  terminal you leave open.
 - **[Bun](https://bun.sh)**, the JavaScript runtime it is written for.
 - **Broker API access.** Today it supports one API, the ProjectX Gateway
   API, and its account rules are written for Topstep's programs (Trading
@@ -156,12 +173,17 @@ The software checks some of these. You are responsible for all of them.
 
 The full list is in [OPERATIONS](docs/OPERATIONS.md#commands).
 
-## Contributing
+## Make it your own
 
-Issues and pull requests are welcome. Please keep it a tool: no bundled
-strategies presented as profitable, no performance claims, no hosted or
-remote-execution features, no shared data. Run `bun run test` and
-`bunx tsc --noEmit -p .` before opening a pull request.
+Fork it and change whatever you like: the rules, the checks, the brokers,
+the look. It is MIT licensed, so your fork is yours to run and share.
+
+This repository is maintained by one person and is not run as a community
+project. Bug reports are welcome as issues; pull requests may sit unreviewed,
+so a fork is the faster way to get what you want. If you share a fork, keep
+it a tool: no strategies presented as profitable, no performance claims, no
+hosted or remote-execution features. `bun run test` and
+`bunx tsc --noEmit -p .` should pass before you trust a change.
 
 ## License and trademarks
 

@@ -28,6 +28,7 @@ import {
   detectHost,
   detectVpn,
   parseDefaultInterface,
+  parseLinuxDefaultInterface,
   parseScutil,
 } from "./compliance";
 import { Engine } from "./engine";
@@ -1210,12 +1211,38 @@ describe("compliance checks", () => {
     expect(await detectVpn("linux", failing)).toMatchObject({ checked: false });
   });
 
+  it("reads a Linux default route and flags a tunnel", async () => {
+    expect(parseLinuxDefaultInterface("default via 192.168.1.1 dev wlan0 proto dhcp metric 600\n")).toBe("wlan0");
+    expect(parseLinuxDefaultInterface("")).toBeNull();
+    const linux = (route: string, win = "") => async (cmd: string[]) => ({
+      ok: true,
+      stdout: cmd[0] === "ip" ? route : win,
+    });
+    expect(await detectVpn("linux", linux("default dev wg0 scope link\n"), {})).toMatchObject({ active: true, checked: true });
+    expect(await detectVpn("linux", linux("default via 10.0.0.1 dev eth0\n"), {})).toMatchObject({ active: false, checked: true });
+  });
+
+  it("asks Windows for VPN adapters under WSL", async () => {
+    const wsl = { WSL_DISTRO_NAME: "Ubuntu" };
+    const run = (win: string) => async (cmd: string[]) => ({
+      ok: true,
+      stdout: cmd[0] === "ip" ? "default via 172.20.0.1 dev eth0\n" : win,
+    });
+    const on = await detectVpn("linux", run("Wi-Fi | Intel Wi-Fi 6\nNordLynx | NordLynx Tunnel\n"), wsl);
+    expect(on).toMatchObject({ active: true, checked: true });
+    expect(on.detail).toContain("NordLynx");
+    expect(await detectVpn("linux", run("Wi-Fi | Intel Wi-Fi 6\n"), wsl)).toMatchObject({ active: false, checked: true });
+    const noWindows = async (cmd: string[]) => ({ ok: cmd[0] === "ip", stdout: "default via 172.20.0.1 dev eth0\n" });
+    expect(await detectVpn("linux", noWindows, wsl)).toMatchObject({ checked: false });
+  });
+
   it("recognizes server environments", () => {
     expect(detectHost("darwin", {}).looksLikeServer).toBe(false);
     expect(detectHost("darwin", { KUBERNETES_SERVICE_HOST: "10.0.0.1" }).looksLikeServer).toBe(true);
     expect(detectHost("linux", { FLY_APP_NAME: "bot" }).looksLikeServer).toBe(true);
     expect(detectHost("linux", {}).looksLikeServer).toBe(true);
     expect(detectHost("linux", { DISPLAY: ":0" }).looksLikeServer).toBe(false);
+    expect(detectHost("linux", { WSL_DISTRO_NAME: "Ubuntu" }).looksLikeServer).toBe(false);
   });
 
   it("does not mistake a developer's laptop for a server", () => {

@@ -49,15 +49,30 @@ export function parseDefaultInterface(output: string): string | null {
 /** Interface name prefixes used by tunnels. */
 const TUNNEL = /^(utun|tun|tap|ppp|ipsec|wg)\d*/i;
 
+/** The interface named on a Linux default route ("default via … dev wlan0 …"). */
+export function parseLinuxDefaultInterface(output: string): string | null {
+  const m = /^default\b.*?\bdev\s+(\S+)/m.exec(output);
+  return m?.[1] ?? null;
+}
+
+/** Windows network adapters that are up and look like VPN tunnels. */
+const WINDOWS_VPN = /vpn|tap-|wintun|wireguard|nordlynx|tunnel|openvpn|anyconnect|fortinet|globalprotect/i;
+
+const POWERSHELL = "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe";
+
 /**
- * Detect a connected VPN on macOS. Two independent signals: a VPN service
- * macOS lists as connected, or a default route that leaves through a tunnel
- * interface (which catches VPN apps that manage their own tunnel).
+ * Detect a connected VPN. On macOS: a VPN service the system lists as
+ * connected, or a default route that leaves through a tunnel interface (which
+ * catches VPN apps that manage their own tunnel). On Linux: the default
+ * route's interface. Under WSL the Linux side cannot see a VPN running on
+ * Windows, so Windows is asked for its adapters too.
  */
 export async function detectVpn(
   platform: string = process.platform,
-  run: CommandRunner = defaultRunner
+  run: CommandRunner = defaultRunner,
+  env: Record<string, string | undefined> = process.env
 ): Promise<VpnStatus> {
+  if (platform === "linux") return detectVpnLinux(run, Boolean(env.WSL_DISTRO_NAME));
   if (platform !== "darwin") {
     return {
       active: false,
@@ -92,6 +107,36 @@ export async function detectVpn(
     };
   }
 
+  return { active: false, checked: true, detail: "No VPN detected" };
+}
+
+async function detectVpnLinux(run: CommandRunner, wsl: boolean): Promise<VpnStatus> {
+  const route = await run(["ip", "route", "show", "default"]);
+  const iface = route.ok ? parseLinuxDefaultInterface(route.stdout) : null;
+  if (iface && TUNNEL.test(iface)) {
+    return { active: true, checked: true, detail: `Internet traffic is routed through a tunnel (${iface})` };
+  }
+  if (!wsl) {
+    return route.ok
+      ? { active: false, checked: true, detail: "No VPN detected" }
+      : { active: false, checked: false, detail: "VPN check could not run" };
+  }
+  const win = await run([
+    POWERSHELL,
+    "-NoProfile",
+    "-Command",
+    "Get-NetAdapter | Where-Object Status -eq 'Up' | ForEach-Object { $_.Name + ' | ' + $_.InterfaceDescription }",
+  ]);
+  if (!win.ok) {
+    return { active: false, checked: false, detail: "VPN check could not reach Windows from WSL" };
+  }
+  const tunnels = win.stdout
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && WINDOWS_VPN.test(l));
+  if (tunnels.length > 0) {
+    return { active: true, checked: true, detail: `VPN adapter up on Windows: ${tunnels[0]!.split(" | ")[0]}` };
+  }
   return { active: false, checked: true, detail: "No VPN detected" };
 }
 
@@ -132,7 +177,8 @@ export function detectHost(
       detail: `Cloud environment detected (${markers.join(", ")})`,
     };
   }
-  if (platform === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY) {
+  // WSL runs on a Windows desktop, so its lack of a display is no sign of a server.
+  if (platform === "linux" && !env.DISPLAY && !env.WAYLAND_DISPLAY && !env.WSL_DISTRO_NAME) {
     return {
       looksLikeServer: true,
       detail: "Headless Linux host; Topstep requires orders to originate from a personal device",

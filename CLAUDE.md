@@ -3,7 +3,7 @@
 An open-source, self-hosted toolkit that backtests the user's own futures
 strategy ideas, follows them forward on live prices, and, only if the user
 chooses, sends orders to their own account through the ProjectX Gateway API.
-It runs on the user's own Mac as a background service, with a dashboard at
+It runs on the user's own computer (a Mac, Linux, or Windows through WSL), with a dashboard at
 http://127.0.0.1:4317. Start with README.md and DISCLAIMER.md; setup is in
 docs/SETUP.md.
 
@@ -79,7 +79,7 @@ minutes.
 
 ## Rules that are not negotiable
 
-- **Only on the user's own Mac.** Firms such as Topstep forbid a VPS, VPN
+- **Only on the user's own computer.** Firms such as Topstep forbid a VPS, VPN
   or remote server and take back profits made that way. Never suggest
   cloud hosting.
 - **Only the accounts in `TOPSTEP_ALLOWED_ACCOUNTS`.** Never add an id the

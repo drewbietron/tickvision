@@ -1175,9 +1175,32 @@ async function aiBacktest(config: AppConfig): Promise<void> {
 const hasFlag = (name: string): boolean => process.argv.includes(`--${name}`);
 const interactive = (): boolean => Boolean(process.stdin.isTTY) && !hasFlag("clipboard");
 
+/** The commands that read and clear the clipboard here, or null where there are none. */
+function clipboardTools(): { paste: string[]; clear: string } | null {
+  const has = (cmd: string) => Bun.which(cmd) !== null;
+  if (process.platform === "darwin") return { paste: ["pbpaste"], clear: "printf '' | pbcopy" };
+  if (process.env.WSL_DISTRO_NAME && has("powershell.exe"))
+    return { paste: ["powershell.exe", "-NoProfile", "-Command", "Get-Clipboard"], clear: "printf '' | clip.exe" };
+  if (process.env.WAYLAND_DISPLAY && has("wl-paste")) return { paste: ["wl-paste", "-n"], clear: "wl-copy --clear" };
+  if (has("xclip")) return { paste: ["xclip", "-o", "-selection", "clipboard"], clear: "printf '' | xclip -selection clipboard" };
+  return null;
+}
+
+function clearClipboard(): void {
+  const tools = clipboardTools();
+  if (tools) Bun.spawnSync(["bash", "-c", tools.clear]);
+}
+
 /** Read a secret without showing it: from the clipboard, from piped input, or typed unseen. */
 async function readSecret(promptText: string, fromClipboard = hasFlag("clipboard")): Promise<string> {
-  if (fromClipboard) return Bun.spawnSync(["pbpaste"]).stdout.toString().trim();
+  if (fromClipboard) {
+    const tools = clipboardTools();
+    if (!tools) {
+      console.error("No clipboard tool found here. Run the command without --clipboard and paste the key when asked.");
+      process.exit(1);
+    }
+    return Bun.spawnSync(tools.paste).stdout.toString().trim();
+  }
   if (!process.stdin.isTTY) return (await Bun.stdin.text()).trim();
   process.stdout.write(promptText);
   process.stdin.setRawMode(true);
@@ -1255,7 +1278,7 @@ async function connectTopstep(config: AppConfig): Promise<boolean> {
     process.exit(1);
   }
   console.log(`Logged in to Topstep as ${userName}.`);
-  if (hasFlag("clipboard")) Bun.spawnSync(["bash", "-c", "printf '' | pbcopy"]);
+  if (hasFlag("clipboard")) clearClipboard();
 
   const updates: Record<string, string> = {};
   if (userName !== config.topstep.userName) updates.TOPSTEP_USERNAME = userName;
@@ -1348,7 +1371,7 @@ async function connectOpenRouter(config: AppConfig, fromClipboard = hasFlag("cli
     console.error(`OpenRouter did not accept that key (HTTP ${res.status}). .env was not changed.`);
     process.exit(1);
   }
-  if (fromClipboard) Bun.spawnSync(["bash", "-c", "printf '' | pbcopy"]);
+  if (fromClipboard) clearClipboard();
   saveEnv({ OPENROUTER_API_KEY: key });
 }
 
@@ -1448,6 +1471,14 @@ async function setup(): Promise<void> {
   }
 
   console.log("\nStep 5 of 5: run it in the background");
+  if (process.platform !== "darwin") {
+    console.log(
+      "Start it with: bun run start\n" +
+        "Leave that terminal open (tmux or screen work too). Starting it at login is macOS-only for now.\n" +
+        `The dashboard will be at http://${config.server.host}:${config.server.port}`
+    );
+    return;
+  }
   const go = interactive() ? (prompt("Start the engine now, and at every login? [Y/n]") ?? "").trim().toLowerCase() : "y";
   if (go === "" || go === "y" || go === "yes") {
     const r = Bun.spawnSync(["bash", "scripts/service.sh", "install"], { stdout: "inherit", stderr: "inherit" });

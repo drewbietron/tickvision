@@ -34,7 +34,7 @@ itself, but it cannot remove it.
 
 No. Firms such as Topstep prohibit trading from a VPS, VPN or remote
 server, and the stated penalty includes forfeiting profits. It is built to
-run on your own Mac, and refuses to send live orders while it detects a
+run on your own computer, and refuses to send live orders while it detects a
 VPN.
 
 ### Can my friends and I run the same strategy?

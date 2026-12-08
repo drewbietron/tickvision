@@ -25,7 +25,7 @@ die() {
   exit 1
 }
 
-[[ "$(uname)" == "Darwin" ]] || die "this script is for macOS"
+[[ "$(uname)" == "Darwin" ]] || die "the background service is macOS-only for now. On Linux or WSL, run: bun run start (in tmux or screen to keep it going)"
 
 find_bun() {
   command -v bun 2>/dev/null || {

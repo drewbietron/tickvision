@@ -29,7 +29,7 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
   const canvas = $("#tape"), hero = $(".hero"), run = $("#run");
   if (!canvas) return;
   const CW = 12;
-  let ctx, w, h, candles = [], price = 100, offset = 0, mouse = null, nowX = 0;
+  let ctx, w, h, candles = [], price = 100, offset = 0, mouse = null, nowX = 0, fadeFrom = 0;
   const next = (p) => {
     const o = p, c = o + (Math.random() - 0.49) * 1.1 + TAPE.bias;
     return { o, c, h: Math.max(o, c) + Math.random() * 0.5, l: Math.min(o, c) - Math.random() * 0.5 };
@@ -39,6 +39,9 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
     const cr = canvas.getBoundingClientRect();
     const rr = run && getComputedStyle(run).position !== "static" && innerWidth > 980 ? run.getBoundingClientRect() : null;
     nowX = rr ? rr.left - cr.left - 36 : w - 24;
+    // Candles stay faint behind the words and brighten toward the panel.
+    const ir = document.querySelector(".hero-inner")?.getBoundingClientRect();
+    fadeFrom = Math.min(nowX - 120, ir ? ir.left - cr.left + 620 : w * 0.5);
     const need = Math.ceil(nowX / CW) + 3;
     while (candles.length < need) { const k = next(price); candles.unshift(k); }
     while (candles.length > need) candles.shift();
@@ -63,7 +66,7 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
     candles.forEach((k, i) => {
       const x = xOf(i), up = k.c >= k.o;
       if (x < -CW) return;
-      const a = innerWidth > 980 ? 0.1 + 0.75 * Math.min(1, Math.max(0, (x - w * 0.5) / (w * 0.14))) : 0.35;
+      const a = innerWidth > 980 ? 0.1 + 0.75 * Math.min(1, Math.max(0, (x - fadeFrom) / Math.max(120, nowX - fadeFrom))) : 0.18;
       ctx.globalAlpha = a;
       ctx.fillStyle = ctx.strokeStyle = up ? LIME : ORANGE;
       ctx.beginPath(); ctx.moveTo(x + CW / 2 + .5, y(k.h)); ctx.lineTo(x + CW / 2 + .5, y(k.l)); ctx.stroke();
@@ -126,8 +129,6 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
       const tw = ctx.measureText(label).width + 12;
       ctx.fillStyle = "#efeadf"; ctx.fillRect(nowX + CW + 4, mouse.y - 10, tw, 20);
       ctx.fillStyle = "#0b0c0e"; ctx.fillText(label, nowX + CW + 10, mouse.y + 4);
-      $("#ro-bar").textContent = `BAR ${String(i + 1).padStart(3, "0")}`;
-      $("#ro-ohlc").textContent = `O ${k.o.toFixed(2)}  H ${k.h.toFixed(2)}  L ${k.l.toFixed(2)}  C ${k.c.toFixed(2)}`;
     }
   };
   TAPE.recent = (n) => candles.slice(Math.max(0, candles.length - n));
@@ -142,7 +143,7 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
     draw(); requestAnimationFrame(step);
   };
   hero.addEventListener("mousemove", (e) => { const r = canvas.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; if (reduce) draw(); });
-  hero.addEventListener("mouseleave", () => { mouse = null; $("#ro-bar").textContent = "—"; $("#ro-ohlc").textContent = "move over the chart"; if (reduce) draw(); });
+  hero.addEventListener("mouseleave", () => { mouse = null; if (reduce) draw(); });
   resize(); addEventListener("resize", () => { resize(); draw(); });
   TAPE.redraw = draw;
   if (reduce) draw(); else requestAnimationFrame(step);
@@ -150,7 +151,8 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
 
 /* ---------- hero: the live run, describe → test → trade ---------- */
 (() => {
-  const body = $("#run-body"), h1 = $("#hero-h1"); if (!body) return;
+  const body = $("#run-body"), h1 = $("#hero-h1"), runEl = $("#run"), playBtn = $("#run-play");
+  if (!body) return;
   const IDEA = "Buy NQ when it breaks the first 30-minute high on heavy volume. Stop 1.5 ATR, target 2R, mornings only.";
   const RULES = [
     ["entry", "close crosses_above or_high"],
@@ -160,96 +162,141 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
     ["window", "09:00–11:00 CT"],
   ];
   const CHECKS = [["Unseen data", "2 of 2"], ["Luck bar", "cleared"], ["Scrambled prices", "beats them"], ["Half-year stretches", "10 of 12"]];
-  const steps = $$(".run-steps span");
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const DWELL = [1400, 2200, 3600];
+  const tabs = $$(".run-steps button");
+  const CANCEL = Symbol("cancel");
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  let loop = 0;
-  const phase = (n) => {
-    steps.forEach((s, i) => { s.classList.toggle("on", i === n); s.classList.toggle("done", i < n); });
-    $$(".ph", h1).forEach((p) => p.classList.toggle("on", +p.dataset.ph === n));
-  };
+
+  let cur = 0, auto = !reduce, held = false, tok = { dead: true }, trades = 0;
+  const wait = (ms, t) => new Promise((res, rej) => setTimeout(() => (t.dead ? rej(CANCEL) : res()), ms));
   const clock = (() => { let m = 9 * 60 + 14; return () => { m += 1 + Math.floor(Math.random() * 3); return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }; })();
 
-  if (reduce) {
-    h1.classList.remove("playing");
-    body.innerHTML = `<p class="run-say">“${IDEA}”</p><div class="run-verdict ok">Passed 7 of 7 checks · forward tested · promoted</div>`;
-    return;
-  }
-  h1.classList.add("playing");
+  const mark = (n) => {
+    cur = n;
+    tabs.forEach((b, i) => {
+      b.classList.toggle("on", i === n); b.classList.toggle("done", i < n);
+      b.setAttribute("aria-selected", i === n); b.tabIndex = i === n ? 0 : -1;
+    });
+    body.setAttribute("aria-labelledby", `rs-${n}`);
+    $$(".ph", h1).forEach((p) => p.classList.toggle("on", +p.dataset.ph === n));
+  };
+  const resetTape = () => { TAPE.marks = []; TAPE.trade = null; TAPE.bias = 0; TAPE.onCandle = null; };
 
-  async function once() {
-    // 1. describe
-    phase(0);
+  async function describe(t, fast) {
     body.innerHTML = `<div class="run-label">You type</div><p class="run-say"><span id="say-t"></span><i class="caret"></i></p>`;
     const st = $("#say-t");
-    for (let i = 1; i <= IDEA.length; i++) { st.textContent = "“" + IDEA.slice(0, i); await wait(IDEA[i - 1] === " " ? 34 : 22); }
-    st.textContent = "“" + IDEA + "”";
-    await wait(900);
+    if (fast) { st.textContent = `“${IDEA}”`; return; }
+    for (let i = 1; i <= IDEA.length; i++) { st.textContent = "“" + IDEA.slice(0, i); await wait(IDEA[i - 1] === " " ? 34 : 22, t); }
+    st.textContent = `“${IDEA}”`;
+  }
 
-    // 2. test
-    phase(1);
+  async function test(t, fast) {
     body.innerHTML = `<div class="run-label">Rules it wrote</div><div class="run-rules" id="rr"></div>
       <div class="run-label">Backtest · 9 years · every session</div>
       <div class="run-bar"><i id="rb"></i></div><div class="run-count" id="rc">0 setups</div>
       <div class="run-checks" id="rk"></div>`;
-    const rr = $("#rr");
-    for (const [k, v] of RULES) { rr.insertAdjacentHTML("beforeend", `<div><span>${k}</span>${esc(v)}</div>`); await wait(150); }
-    const rb = $("#rb"), rc = $("#rc");
-    const pool = TAPE.recent(46).slice(0, 40);
-    const picks = pool.filter(() => Math.random() < 0.3);
-    const t0 = performance.now(), dur = 1700, total = 1284;
-    await new Promise((res) => {
+    const rr = $("#rr"), rb = $("#rb"), rc = $("#rc"), rk = $("#rk");
+    for (const [k, v] of RULES) { rr.insertAdjacentHTML("beforeend", `<div><span>${k}</span>${esc(v)}</div>`); if (!fast) await wait(150, t); }
+    const picks = TAPE.recent(46).slice(0, 40).filter(() => Math.random() < 0.3);
+    const total = 1284, setF = (f) => {
+      rb.style.width = `${f * 100}%`; rc.textContent = `${Math.round(f * total).toLocaleString("en-US")} setups`;
+      while (TAPE.marks.length < Math.floor(f * picks.length)) TAPE.marks.push({ k: picks[TAPE.marks.length], win: Math.random() < 0.55, t: performance.now() });
+    };
+    if (fast) setF(1);
+    else await new Promise((res, rej) => {
+      const t0 = performance.now();
       const tick = () => {
-        const f = Math.min(1, (performance.now() - t0) / dur);
-        rb.style.width = `${f * 100}%`; rc.textContent = `${Math.round(f * total).toLocaleString("en-US")} setups`;
-        while (TAPE.marks.length < Math.floor(f * picks.length)) {
-          const k = picks[TAPE.marks.length]; TAPE.marks.push({ k, win: Math.random() < 0.55, t: performance.now() });
-        }
+        if (t.dead) return rej(CANCEL);
+        const f = Math.min(1, (performance.now() - t0) / 1700); setF(f);
         f < 1 ? requestAnimationFrame(tick) : res();
       };
       tick();
     });
-    const rk = $("#rk");
-    for (const [n, v] of CHECKS) { rk.insertAdjacentHTML("beforeend", `<div><b>✓</b>${n}<span>${v}</span></div>`); await wait(360); }
+    for (const [n, v] of CHECKS) { rk.insertAdjacentHTML("beforeend", `<div><b>✓</b>${n}<span>${v}</span></div>`); if (!fast) await wait(360, t); }
     rk.insertAdjacentHTML("beforeend", `<div class="run-verdict ok">Passed 7 of 7 checks</div>`);
-    await wait(1300);
+  }
 
-    // 3. trade
-    phase(2);
-    TAPE.marks = [];
+  async function trade(t, fast) {
     body.innerHTML = `<div class="run-label">Forward test on live prices</div>
       <div class="run-bar"><i id="fb"></i></div><div class="run-count" id="fc">0 of 20 outcomes</div>
       <div class="run-log" id="lg"></div>`;
     const fb = $("#fb"), fc = $("#fc"), lg = $("#lg");
-    for (let i = 1; i <= 20; i++) { fb.style.width = `${i * 5}%`; fc.textContent = `${i} of 20 outcomes`; await wait(45); }
+    if (!fast) for (let i = 1; i <= 20; i++) { fb.style.width = `${i * 5}%`; fc.textContent = `${i} of 20 outcomes`; await wait(45, t); }
+    fb.style.width = "100%";
     fc.innerHTML = `20 of 20 · <span class="hi">promoted to trade</span>`;
     const log = (cls, a, b) => lg.insertAdjacentHTML("beforeend", `<div class="${cls}"><span>${clock()}</span><b>${a}</b>${b}</div>`);
-    await wait(500);
+    if (!fast) await wait(500, t);
     log("", "SETUP", "breakout · rvol 1.4");
-    await wait(450);
-    const k = TAPE.last(), R = 1.3;
-    const win = loop % 2 === 0;
+    if (!fast) await wait(450, t);
+    const k = TAPE.last(), R = 1.3, win = trades++ % 2 === 0;
     TAPE.trade = { k, entry: k.c, stop: k.c - R, target: k.c + 2 * R, exitK: null, result: null };
     log("", "BUY", "1 MNQ · bracket → TopstepX");
-    await wait(350);
-    log("", "FILLED", `stop and target working`);
-    const outcome = await new Promise((res) => {
+    if (!fast) await wait(350, t);
+    log("", "FILLED", "stop and target working");
+    const outcome = await new Promise((res, rej) => {
+      t.onCancel = () => rej(CANCEL);
       TAPE.bias = win ? 0.34 : -0.3;
       TAPE.onCandle = (c) => {
-        const t = TAPE.trade; if (!t || t.exitK) return;
-        if (c.h >= t.target) { t.exitK = c; t.result = "win"; } else if (c.l <= t.stop) { t.exitK = c; t.result = "loss"; }
-        if (t.exitK) { TAPE.bias = 0; TAPE.onCandle = null; res(t.result); }
+        const tr = TAPE.trade; if (!tr || tr.exitK) return;
+        if (c.h >= tr.target) { tr.exitK = c; tr.result = "win"; } else if (c.l <= tr.stop) { tr.exitK = c; tr.result = "loss"; }
+        if (tr.exitK) { TAPE.bias = 0; TAPE.onCandle = null; res(tr.result); }
       };
     });
     if (outcome === "win") log("win", "TARGET", "+2.0R · logged to its live record");
     else log("loss", "STOP", "−1.0R · logged · losses count too");
-    await wait(3200);
-    TAPE.trade = null;
-    loop++;
   }
-  let running = false;
-  const go = async () => { if (running) return; running = true; for (;;) { await once(); await wait(400); } };
-  go();
+
+  const PHASES = [describe, test, trade];
+  const cancel = () => { tok.dead = true; tok.onCancel && tok.onCancel(); };
+
+  async function show(n, fast) {
+    cancel(); resetTape();
+    const t = (tok = { dead: false });
+    mark(n);
+    try {
+      await PHASES[n](t, fast);
+      // stay on this stage while it's being read or while paused
+      await wait(DWELL[n], t);
+      while (!auto || held) await wait(250, t);
+      show((n + 1) % 3, false);
+    } catch (e) { if (e !== CANCEL) throw e; }
+  }
+
+  const setAuto = (on) => {
+    auto = on;
+    playBtn.setAttribute("aria-pressed", String(!on));
+    playBtn.querySelector("span").textContent = on ? "Pause" : "Play";
+    playBtn.querySelector("i").className = on ? "ico-pause" : "ico-play";
+    runEl.classList.toggle("paused", !on);
+  };
+
+  // Choosing a stage holds it, fully drawn, until play is pressed.
+  const pick = (n) => { setAuto(false); show(n, true); };
+  tabs.forEach((b, i) => b.addEventListener("click", () => pick(i)));
+  $(".run-steps").addEventListener("keydown", (e) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const n = e.key === "Home" ? 0 : e.key === "End" ? 2 : (cur + d + 3) % 3;
+    pick(n); tabs[n].focus();
+  });
+  $$(".ph", h1).forEach((p) => {
+    p.addEventListener("click", () => pick(+p.dataset.ph));
+  });
+  playBtn.addEventListener("click", () => {
+    if (auto) { setAuto(false); return; }
+    setAuto(true); show((cur + 1) % 3, false);
+  });
+  // Reading it holds the current stage; leaving lets it carry on.
+  runEl.addEventListener("mouseenter", () => (held = true));
+  runEl.addEventListener("mouseleave", () => (held = false));
+  runEl.addEventListener("focusin", () => (held = true));
+  runEl.addEventListener("focusout", (e) => { if (!runEl.contains(e.relatedTarget)) held = false; });
+
+  if (reduce) { setAuto(false); show(2, true); return; }
+  h1.classList.add("playing");
+  setAuto(true);
+  show(0, false);
 })();
 
 /* ---------- worked example ---------- */
@@ -740,7 +787,7 @@ const TAPE = { marks: [], trade: null, bias: 0, onCandle: null };
 
 /* ---------- reveal ---------- */
 (() => {
-  const els = $$(".block > h2, .manifest .item, .install-steps li, .stepper, .mp-chart, .mp-list div, .luck-chart, .rules li, .ledger .row, .faq details");
+  const els = $$(".block > h2, .manifest .item, .install-steps li, .stepper, .mp-chart, .mp-list div, .src-stats div, .tree-row, .luck-chart, .rules li, .ledger .row, .faq details");
   if (reduce || !("IntersectionObserver" in window)) return;
   els.forEach((e) => e.classList.add("reveal"));
   const io = new IntersectionObserver((es) => es.forEach((e) => {

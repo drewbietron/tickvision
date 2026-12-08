@@ -45,10 +45,11 @@ and the stated penalty includes forfeiting profits.
 
 What the software checks:
 
-- It runs on your Mac as a background service. There is no hosted version.
-- In live mode it looks for a VPN every minute, two ways (VPN services
-  macOS reports as connected, and a default route through a tunnel
-  interface), and refuses live orders while one is found.
+- It runs on your own computer. There is no hosted version.
+- In live mode it looks for a VPN every minute and refuses live orders while
+  one is found. On macOS it checks two ways (VPN services macOS reports as
+  connected, and a default route through a tunnel interface); on Linux, the
+  default route; under WSL, also the network adapters Windows has up.
 - It refuses to start in live mode on anything that looks like a server.
 
 What you do: never run it on a VPS or cloud host, and turn off any VPN,

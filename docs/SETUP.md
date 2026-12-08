@@ -20,9 +20,11 @@ No keys, no cost, nothing sent anywhere.
 
 ## What you need for real prices
 
-- **A Mac you trade from.** Firms such as Topstep forbid trading from a
-  cloud server, VPS or VPN and take back profits made that way, so this
-  runs on your own Mac and nowhere else.
+- **Your own computer to trade from**: a Mac, Linux, or Windows through
+  WSL. Firms such as Topstep forbid trading from a cloud server, VPS or VPN
+  and take back profits made that way, so this runs on your own computer and
+  nowhere else. Starting it at login is Mac-only for now; elsewhere run
+  `bun run start` in a terminal you leave open.
 - **A broker account with API access.** Today that means an account that
   uses the ProjectX Gateway API, such as Topstep through TopstepX, with the
   **ProjectX API add-on** turned on. In TopstepX open Settings, then the API
