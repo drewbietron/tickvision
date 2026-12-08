@@ -14,7 +14,7 @@
   <meta property="og:description" content="Describe a trade idea in plain words. Tick Vision writes the rules, backtests them, checks for luck, and promotes what holds up to trade automatically on your Topstep account. Free, open source, runs on your Mac. Not financial advice." />
   <meta property="og:image" content="https://www.tickvision.com/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -43,27 +43,28 @@
     <!-- HERO -->
     <section class="hero">
       <canvas id="tape" aria-hidden="true"></canvas>
-      <div class="hero-inner">
-        <h1>Describe it. Test it.<br /><em>Let it trade.</em></h1>
-        <p class="lede">
-          A quant and an engineer, working on your Mac. Say a trade idea in plain
-          words and Tick Vision writes the rules, backtests them and checks for luck.
-          What holds up on live prices can be promoted to trade automatically on
-          your Topstep account.
-        </p>
-        <ol class="pipeline" aria-label="How it works">
-          <li><b>Describe</b><span>"Buy the opening-range break on NQ when volume runs hot."</span></li>
-          <li><b>Test</b><span>Written as rules, backtested, then checked for luck and overfitting.</span></li>
-          <li><b>Promote</b><span>It forward-tests on live prices, then places the orders itself.</span></li>
-        </ol>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="#install">Install with one line</a>
-          <a class="btn btn-line" href="#example">See it work, step by step</a>
+      <div class="hero-grid">
+        <div class="hero-inner">
+          <h1 id="hero-h1"><span class="ph" data-ph="0">Describe it.</span> <span class="ph" data-ph="1">Test it.</span><br /><em class="ph" data-ph="2">Let it trade.</em></h1>
+          <p class="lede">
+            <b>A quant and an engineer, on your Mac.</b> You bring the idea in plain
+            words. Tick Vision writes the rules, tests them on years of history, and
+            trades only what survives, on your Topstep account.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#install">Install with one line</a>
+            <a class="btn btn-line" href="#example">See it work, step by step</a>
+          </div>
+          <div class="hero-meta">
+            <span class="works">Works with <img src="/topstep-logo.png?v=9" alt="Topstep" width="106" height="32" /></span>
+            <span>Free and open source. Runs on your Mac. More brokers coming soon.</span>
+          </div>
         </div>
-        <div class="hero-meta">
-          <span class="works">Works with <img src="/topstep-logo.png?v=8" alt="Topstep" width="106" height="32" /></span>
-          <span>Free and open source. Runs on your Mac. More brokers coming soon.</span>
-        </div>
+        <aside class="run hud" id="run" aria-label="Illustrative run: an idea described, tested and traded">
+          <div class="run-steps"><span data-s="0">Describe</span><span data-s="1">Test</span><span data-s="2">Trade</span></div>
+          <div class="run-body" id="run-body"></div>
+          <div class="run-foot"><span>NQ · simulated</span><span>illustrative</span></div>
+        </aside>
       </div>
       <div class="readout" id="readout" aria-hidden="true">
         <span>RANDOM WALK</span><span id="ro-bar">—</span><span id="ro-ohlc">move over the chart</span>
@@ -76,7 +77,7 @@
       <div class="manifest">
         <div class="item">
           <div class="item-n">1</div>
-          <img class="ts-logo" src="/topstep-logo.png?v=8" alt="Topstep" width="120" height="36" loading="lazy" />
+          <img class="ts-logo" src="/topstep-logo.png?v=9" alt="Topstep" width="120" height="36" loading="lazy" />
           <h3>Topstep, with TopstepX API access</h3>
           <p>Tick Vision trades your own Practice, Combine and Express Funded accounts through the TopstepX API, a paid add-on you subscribe to yourself. Topstep is the only firm supported today. More brokers and prop firms are on the way.</p>
           <p class="status ok">Supported today</p>
@@ -347,7 +348,7 @@ bun run setup</pre>
     <section id="topstep" class="block topstep">
       <div class="ts-head">
         <h2 class="h-split">Built for Topstep accounts.<span>Through the TopstepX API, under Topstep's rules.</span></h2>
-        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=8" alt="Topstep" width="200" height="60" loading="lazy" /></div>
+        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=9" alt="Topstep" width="200" height="60" loading="lazy" /></div>
       </div>
       <div class="ts-grid">
         <p class="ts-lede">
@@ -423,6 +424,6 @@ bun run setup</pre>
     </div>
   </footer>
 
-  <script src="/main.js?v=8" defer></script>
+  <script src="/main.js?v=9" defer></script>
 </body>
 </html>
