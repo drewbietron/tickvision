@@ -14,7 +14,7 @@
   <meta property="og:description" content="Free, open-source backtesting and forward testing for your own futures strategies. Runs on your Mac. Not financial advice." />
   <meta property="og:image" content="https://www.tickvision.com/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -30,6 +30,7 @@
     </a>
     <nav aria-label="Main">
       <a href="#example">Example</a>
+      <a href="#profile">Profile</a>
       <a href="#random">Luck test</a>
       <a href="#topstep">Topstep</a>
       <a href="#faq">FAQ</a>
@@ -49,7 +50,8 @@
           rules, backtests it on years of history, and tells you whether it
           survived or got lucky. Strategies that keep proving themselves on live
           prices can be promoted to trade automatically on your own account,
-          if you switch that on.
+          if you switch that on. And it reads the market for you too, with
+          <a href="#profile">market profile charts</a> on every session.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#install">Install it free</a>
@@ -68,6 +70,7 @@
       <div class="manifest">
         <div class="item">
           <div class="item-n">1</div>
+          <img class="ts-logo" src="/topstep-logo.png?v=6" alt="Topstep" width="120" height="36" loading="lazy" />
           <h3>Topstep, with TopstepX API access</h3>
           <p>Tick Vision trades your own Practice, Combine and Express Funded accounts through the TopstepX API, a paid add-on you subscribe to yourself. Topstep is the only firm supported today. More brokers and prop firms are on the way.</p>
           <p class="status ok">Supported today</p>
@@ -223,6 +226,41 @@
       </div>
     </section>
 
+    <!-- MARKET PROFILE -->
+    <section id="profile" class="block profile">
+      <h2 class="h-split">Read the auction, not just the candles.<span>Tick Vision is a charting console too. Its market profile view draws every session as time at price, from your broker's live feed, so you can use it to study markets whether or not a strategy ever trades.</span></h2>
+
+      <div class="mp">
+        <div class="mp-chart card">
+          <div class="card-bar"><span id="mp-title">NQ · RTH · 30-minute letters</span><span id="mp-read">point at a row</span></div>
+          <canvas id="mp" aria-label="Illustrative market profile of three sessions on made-up prices"></canvas>
+          <div class="mp-ctl">
+            <div class="mp-toggles" role="group" aria-label="Layers">
+              <button type="button" aria-pressed="true" class="tog on" data-layer="va">Value area</button>
+              <button type="button" aria-pressed="true" class="tog on" data-layer="poc">POC</button>
+              <button type="button" aria-pressed="true" class="tog on" data-layer="vol">Volume</button>
+              <button type="button" aria-pressed="true" class="tog on" data-layer="ib">Initial balance</button>
+              <button type="button" aria-pressed="true" class="tog on" data-layer="npoc">Naked POCs</button>
+            </div>
+            <div class="mp-mode" role="group" aria-label="Layout">
+              <button type="button" class="mp-pick on" data-mode="split">Split</button>
+              <button type="button" class="mp-pick" data-mode="composite">Composite</button>
+              <button type="button" class="btn btn-line btn-sm" id="mp-new">New sessions</button>
+            </div>
+          </div>
+        </div>
+        <div class="mp-copy">
+          <dl class="mp-list">
+            <div><dt>Letters by period</dt><dd>Each 30 minutes gets a letter, printed on every price it traded. Wide rows are prices the market accepted; thin tails are prices it rejected.</dd></div>
+            <div><dt>The levels traders watch</dt><dd>Point of control, the 70% value area, the volume point of control, the initial balance, single prints, and naked points of control no later trade has touched.</dd></div>
+            <div><dt>Any window, any market</dt><dd>Regular hours, the whole Globex day, the overnight or a window you set. One session, a run side by side, or a composite of weeks, across the 36 markets the gateway lists.</dd></div>
+            <div><dt>Numbers, not just pictures</dt><dd>Every reading is in a table and at a local API, <code>/api/profile</code>, so you can pull it into your own notebook. The same levels feed the strategies you write.</dd></div>
+          </dl>
+          <p class="fine">Illustrative: random prices drawn in your browser. The console shows the same layers on real sessions. It also has views for price, trades, strategies, the lab and AI cost.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- LUCK MACHINE -->
     <section id="random" class="block luck">
       <div class="luck-copy">
@@ -248,7 +286,10 @@
 
     <!-- TOPSTEP -->
     <section id="topstep" class="block topstep">
-      <h2 class="h-split">Built for Topstep accounts.<span>Through the TopstepX API, under Topstep's rules.</span></h2>
+      <div class="ts-head">
+        <h2 class="h-split">Built for Topstep accounts.<span>Through the TopstepX API, under Topstep's rules.</span></h2>
+        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=6" alt="Topstep" width="200" height="60" loading="lazy" /></div>
+      </div>
       <div class="ts-grid">
         <p class="ts-lede">
           Topstep says custom automated strategies are allowed through the TopstepX API,
@@ -271,6 +312,7 @@
       <div class="ledger">
         <div class="row head"><span>It is</span><span>It isn't</span></div>
         <div class="row"><span>A backtester, forward tester and order router you run yourself</span><span>A signal service, fund, advisor or hosted platform</span></div>
+        <div class="row"><span>A market profile and charting console for the futures you follow</span><span>A replacement for your broker's trading platform</span></div>
         <div class="row"><span>A way to state your strategy as rules and see how they'd have behaved</span><span>A source of strategies. It ships none turned on</span></div>
         <div class="row"><span>Strict about overfitting, by design</span><span>Evidence that any strategy makes money</span></div>
         <div class="row"><span>Simulated fills until you type <code>live</code></span><span>A way to pass a prop-firm evaluation</span></div>
@@ -286,6 +328,7 @@
         <details><summary>Does it come with historical data?</summary><p>No. Exchange price data is licensed and can't be bundled or shared. You buy your own from Databento with <code>bun run import-history</code>, which shows the cost before buying and stores the data only on your disk. New Databento accounts include $125 of credit; all 36 markets back to 2017 runs a few hundred dollars. The demo needs no data, and forward testing uses live prices from your broker.</p></details>
         <details><summary>Do I need an OpenRouter key?</summary><p>Yes, for real use. It turns your plain-words ideas into rules and reviews each live setup. You pay OpenRouter directly and set your own spending cap. The demo runs without one.</p></details>
         <details><summary>Does it work on Windows or Linux?</summary><p>Not yet. The engine runs on Bun, which supports both, but setup, the background service and the VPN check are written for macOS today.</p></details>
+        <details><summary>Can I use it just for charts?</summary><p>Yes. The console's market profile and price views read your broker's live feed and keep about two months of five-minute bars, with no historical data to buy. Nothing trades unless you turn on a strategy and type <code>live</code>.</p></details>
         <details><summary>Does it come with strategies?</summary><p>None turned on. A few examples are included so you can see the format; they load only if you switch them on, and they aren't recommendations.</p></details>
         <details><summary>Will it help me pass an evaluation?</summary><p>Nobody can promise that, and we don't. Most people who attempt an evaluation don't pass. A strategy that clears these checks has passed statistical tests on hypothetical results, which is not proof it will make money.</p></details>
         <details><summary>Where do my keys and data go?</summary><p>Nowhere but your computer. Keys live in a local <code>.env</code> file, data and logs on your disk. It talks only to the services you configure. There is no Tick Vision server.</p></details>
@@ -321,6 +364,6 @@
     </div>
   </footer>
 
-  <script src="/main.js?v=5" defer></script>
+  <script src="/main.js?v=6" defer></script>
 </body>
 </html>

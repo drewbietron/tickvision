@@ -240,6 +240,236 @@ function fitCanvas(canvas) {
   io.observe($(".stepper"));
 })();
 
+/* ---------- market profile ---------- */
+(() => {
+  const canvas = $("#mp"); if (!canvas) return;
+  const LETTERS = "ABCDEFGHIJKLM";
+  const P = LETTERS.length, N_SESS = 3, ROW = 2.5, BASE = 21200;
+  const DAYS = ["Tue", "Wed", "Thu"];
+  const layers = { va: true, poc: true, vol: true, ib: true, npoc: true };
+  let mode = "split", sessions = [], shown = P, anim = 0, hover = null, geo = null;
+  const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  const fmt = (r) => (BASE + r * ROW).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function genSession(start) {
+    const trend = Math.random() < 0.3 ? (Math.random() < 0.5 ? -1 : 1) * (2.4 + Math.random() * 2) : 0;
+    const home = start + gauss() * 6;
+    let c = start;
+    const periods = [];
+    for (let i = 0; i < P; i++) {
+      const range = i < 2 ? 10 + Math.random() * 12 : 4 + Math.random() * 8;
+      c += trend + (home + trend * i - c) * 0.3 + gauss() * 4;
+      const lo = Math.round(c - range / 2);
+      const vol = (1 + 1.3 * Math.exp(-i / 2) + 0.9 * Math.exp(-(P - 1 - i) / 2)) * (0.8 + Math.random() * 0.4);
+      periods.push({ lo, hi: lo + Math.max(1, Math.round(range)), vol });
+    }
+    const a = periods[0], z = periods[P - 1];
+    return {
+      periods,
+      open: Math.round(a.lo + Math.random() * (a.hi - a.lo)),
+      close: Math.round(z.lo + Math.random() * (z.hi - z.lo)),
+    };
+  }
+
+  /** Letters, volume, point of control, value area and IB for a set of periods. */
+  function build(periods, upto) {
+    const rows = new Map();
+    periods.forEach((pd, idx) => {
+      const i = idx % P;
+      if (i >= upto) return;
+      const vol = pd.vol;
+      const n = pd.hi - pd.lo + 1;
+      for (let r = pd.lo; r <= pd.hi; r++) {
+        const row = rows.get(r) ?? { tpo: [], vol: 0 };
+        row.tpo.push(i); row.vol += vol / n; rows.set(r, row);
+      }
+    });
+    if (!rows.size) return null;
+    const keys = [...rows.keys()].sort((a, b) => a - b);
+    const lo = keys[0], hi = keys[keys.length - 1], mid = (lo + hi) / 2;
+    let poc = lo, vpoc = lo, total = 0;
+    for (const r of keys) {
+      const t = rows.get(r).tpo.length; total += t;
+      const pt = rows.get(poc).tpo.length;
+      if (t > pt || (t === pt && Math.abs(r - mid) < Math.abs(poc - mid))) poc = r;
+      if (rows.get(r).vol > rows.get(vpoc).vol) vpoc = r;
+    }
+    let vaLo = poc, vaHi = poc, inVa = rows.get(poc).tpo.length;
+    const cnt = (r) => rows.get(r)?.tpo.length ?? 0;
+    while (inVa < total * 0.7 && (vaLo > lo || vaHi < hi)) {
+      const up = vaHi < hi ? cnt(vaHi + 1) : -1, dn = vaLo > lo ? cnt(vaLo - 1) : -1;
+      if (up >= dn) { vaHi++; inVa += up; } else { vaLo--; inVa += dn; }
+    }
+    const ibs = periods.filter((_, k) => k % P < Math.min(2, upto));
+    const ib = ibs.length ? [Math.min(...ibs.map((x) => x.lo)), Math.max(...ibs.map((x) => x.hi))] : null;
+    const maxVol = Math.max(...keys.map((r) => rows.get(r).vol));
+    return { rows, lo, hi, poc, vpoc, vaLo, vaHi, ib, maxVol, total };
+  }
+
+  function regen() {
+    sessions = [];
+    let start = 80;
+    for (let k = 0; k < N_SESS; k++) { const s = genSession(start); sessions.push(s); start = s.close + Math.round(gauss() * 4); }
+  }
+
+  function draw() {
+    const { ctx, w, h } = fitCanvas(canvas);
+    const L = 70, R = 14, TOP = 18, B = 30;
+    const groups = mode === "split"
+      ? sessions.map((s, k) => ({ label: DAYS[k], k, prof: build(s.periods, shown), s }))
+      : [{ label: `${DAYS[0]}–${DAYS[N_SESS - 1]} composite`, k: -1, prof: build(sessions.flatMap((s) => s.periods), shown), s: null }];
+    const all = sessions.flatMap((s) => s.periods);
+    const lo = Math.min(...all.map((x) => x.lo)) - 2, hi = Math.max(...all.map((x) => x.hi)) + 2;
+    const rowH = (h - TOP - B) / (hi - lo + 1);
+    const y = (r) => TOP + (hi - r) * rowH;
+    const colW = (w - L - R) / groups.length;
+    const fs = Math.max(7, Math.min(12, rowH * 0.92));
+    const full = mode === "split" ? null : build(all, P);
+    const widest = full ? Math.max(...[...full.rows.values()].map((r) => r.tpo.length)) : P;
+    const cw = mode === "split" ? Math.min(fs * 0.66, (colW - 30) / P) : Math.min(12, (colW * 0.56) / widest);
+    geo = { L, R, TOP, B, lo, hi, rowH, colW, groups, y };
+
+    // price grid
+    ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textBaseline = "middle";
+    const every = Math.max(1, Math.ceil(24 / rowH));
+    for (let r = lo; r <= hi; r++) {
+      if ((r - lo) % every) continue;
+      ctx.fillStyle = "#686a66"; ctx.fillText(fmt(r), 6, y(r) + rowH / 2);
+      ctx.fillStyle = "rgba(239,234,223,.035)"; ctx.fillRect(L, Math.round(y(r) + rowH / 2), w - L - R, 1);
+    }
+
+    groups.forEach((g, gi) => {
+      const x0 = L + gi * colW, xl = x0 + 18;
+      const pr = g.prof; if (!pr) return;
+      if (gi) { ctx.fillStyle = "rgba(239,234,223,.08)"; ctx.fillRect(x0, TOP, 1, h - TOP - B); }
+      ctx.fillStyle = "#686a66"; ctx.textBaseline = "alphabetic";
+      ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillText(g.label, xl, h - 10); ctx.textBaseline = "middle";
+
+      if (layers.va) {
+        ctx.fillStyle = "rgba(239,234,223,.055)";
+        ctx.fillRect(x0 + 1, y(pr.vaHi), colW - 2, (pr.vaHi - pr.vaLo + 1) * rowH);
+        ctx.fillStyle = "rgba(239,234,223,.22)";
+        ctx.fillRect(x0 + 1, y(pr.vaHi), colW - 2, 1); ctx.fillRect(x0 + 1, y(pr.vaLo - 1), colW - 2, 1);
+      }
+      if (layers.vol) {
+        for (const [r, row] of pr.rows) {
+          const bw = (row.vol / pr.maxVol) * colW * 0.34;
+          ctx.fillStyle = r === pr.vpoc ? "rgba(255,106,61,.55)" : "rgba(255,106,61,.16)";
+          ctx.fillRect(x0 + colW - 4 - bw, y(r) + 1, bw, Math.max(1, rowH - 2));
+        }
+      }
+      if (layers.ib && pr.ib && mode === "split") {
+        ctx.fillStyle = LIME;
+        ctx.fillRect(x0 + 7, y(pr.ib[1]), 3, (pr.ib[1] - pr.ib[0] + 1) * rowH);
+      }
+      if (layers.poc) {
+        ctx.fillStyle = "rgba(212,255,58,.14)";
+        ctx.fillRect(x0 + 1, y(pr.poc), colW - 2, rowH);
+      }
+
+      ctx.font = `600 ${fs}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      for (const [r, row] of pr.rows) {
+        const inVa = r >= pr.vaLo && r <= pr.vaHi;
+        const single = row.tpo.length === 1 && r > pr.lo && r < pr.hi;
+        const cy = y(r) + rowH / 2;
+        row.tpo.forEach((i, j) => {
+          const cx = xl + j * cw;
+          if (mode === "composite") {
+            ctx.fillStyle = r === pr.poc && layers.poc ? LIME : inVa && layers.va ? "rgba(239,234,223,.72)" : "rgba(239,234,223,.3)";
+            ctx.fillRect(cx, y(r) + 1.5, Math.max(1, cw - 1.5), Math.max(1, rowH - 3));
+            return;
+          }
+          ctx.fillStyle = r === pr.poc && layers.poc ? LIME : single ? ORANGE : inVa && layers.va ? "#efeadf" : "#7d7f7a";
+          ctx.fillText(LETTERS[i], cx, cy + 0.5);
+        });
+      }
+      if (g.s && shown === P) {
+        ctx.fillStyle = "#efeadf";
+        ctx.fillRect(xl - 9, y(g.s.open) + rowH / 2 - 1, 5, 2);
+        ctx.fillRect(xl - 9, y(g.s.close) + rowH / 2 - 1, 5, 2);
+        ctx.fillRect(xl - 7, y(g.s.close) + rowH / 2 - 3, 1, 6);
+      }
+      // naked POCs: no later session traded through them
+      if (layers.npoc && g.s && shown === P) {
+        const later = sessions.slice(g.k + 1);
+        if (later.length && !later.some((s) => s.periods.some((p) => p.lo <= pr.poc && p.hi >= pr.poc))) {
+          const yy = y(pr.poc) + rowH / 2;
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = LIME; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x0 + colW, yy); ctx.lineTo(w - R, yy); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = LIME; ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "right"; ctx.fillText(`naked POC ${fmt(pr.poc)}`, w - R - 2, yy - 8); ctx.textAlign = "left";
+        }
+      }
+    });
+
+    // crosshair
+    if (hover) {
+      const yy = y(hover.r) + rowH / 2;
+      ctx.fillStyle = "rgba(239,234,223,.35)"; ctx.fillRect(L, Math.round(yy), w - L - R, 1);
+      ctx.fillStyle = "#efeadf"; ctx.fillRect(0, yy - 9, L - 6, 18);
+      ctx.fillStyle = "#0b0c0e"; ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textBaseline = "middle"; ctx.fillText(fmt(hover.r), 6, yy);
+    }
+  }
+
+  function readout() {
+    const out = $("#mp-read");
+    if (!hover || !geo) { out.textContent = "point at a row"; return; }
+    const g = geo.groups[hover.g]; const pr = g?.prof;
+    const row = pr?.rows.get(hover.r);
+    if (!row) { out.textContent = `${fmt(hover.r)} · not traded${g ? ` ${g.label}` : ""}`; return; }
+    const tags = [];
+    if (hover.r === pr.poc) tags.push("POC");
+    if (hover.r === pr.vpoc) tags.push("VPOC");
+    if (hover.r >= pr.vaLo && hover.r <= pr.vaHi) tags.push("in value");
+    if (row.tpo.length === 1 && hover.r > pr.lo && hover.r < pr.hi) tags.push("single print");
+    const letters = mode === "split" ? ` ${row.tpo.map((i) => LETTERS[i]).join("")}` : "";
+    out.textContent = `${fmt(hover.r)} · ${row.tpo.length} TPO${row.tpo.length > 1 ? "s" : ""}${letters}${tags.length ? " · " + tags.join(", ") : ""}`;
+  }
+
+  function play() {
+    cancelAnimationFrame(anim);
+    if (reduce) { shown = P; draw(); return; }
+    const t0 = performance.now();
+    const tick = (now) => {
+      shown = Math.min(P, 1 + Math.floor((now - t0) / 120));
+      draw();
+      if (shown < P) anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  }
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!geo) return;
+    const b = canvas.getBoundingClientRect();
+    const px = e.clientX - b.left, py = e.clientY - b.top;
+    const r = geo.hi - Math.floor((py - geo.TOP) / geo.rowH);
+    const g = Math.max(0, Math.min(geo.groups.length - 1, Math.floor((px - geo.L) / geo.colW)));
+    hover = r >= geo.lo && r <= geo.hi ? { r, g } : null;
+    draw(); readout();
+  });
+  canvas.addEventListener("pointerleave", () => { hover = null; draw(); readout(); });
+  $$(".tog").forEach((b) => b.addEventListener("click", () => {
+    layers[b.dataset.layer] = !layers[b.dataset.layer];
+    b.classList.toggle("on", layers[b.dataset.layer]);
+    b.setAttribute("aria-pressed", layers[b.dataset.layer]);
+    draw();
+  }));
+  $$(".mp-pick").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    $$(".mp-pick").forEach((x) => x.classList.toggle("on", x === b));
+    hover = null; readout(); play();
+  }));
+  $("#mp-new").addEventListener("click", () => { regen(); hover = null; readout(); play(); });
+  addEventListener("resize", () => sessions.length && draw());
+
+  regen();
+  const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { play(); io.disconnect(); } }, { threshold: 0.2 });
+  io.observe(canvas);
+})();
+
 /* ---------- luck machine ---------- */
 (() => {
   const canvas = $("#luck"); if (!canvas) return;
@@ -344,7 +574,7 @@ function fitCanvas(canvas) {
 
 /* ---------- reveal ---------- */
 (() => {
-  const els = $$(".block > h2, .manifest .item, .install-steps li, .stepper, .luck-chart, .rules li, .ledger .row, .faq details");
+  const els = $$(".block > h2, .manifest .item, .install-steps li, .stepper, .mp-chart, .mp-list div, .luck-chart, .rules li, .ledger .row, .faq details");
   if (reduce || !("IntersectionObserver" in window)) return;
   els.forEach((e) => e.classList.add("reveal"));
   const io = new IntersectionObserver((es) => es.forEach((e) => {

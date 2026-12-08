@@ -291,3 +291,36 @@ details p { color: var(--muted); margin: -6px 0 22px; font-size: 15.5px; }
   .nav nav a.nav-cta { display: inline-flex; }
 }
 .code.log { white-space: pre-wrap; min-height: 260px; font-size: 13px; }
+
+/* topstep logo */
+.ts-logo { display: block; height: 22px; width: auto; margin: 0 0 16px; opacity: .92; }
+.ts-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap; }
+.ts-lockup { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; padding-bottom: 6px; }
+.ts-lockup span { font: 12px var(--mono); color: var(--dim); letter-spacing: .06em; }
+.ts-lockup img { height: 44px; width: auto; display: block; }
+.topstep .ts-grid { margin-top: 42px; }
+
+/* market profile */
+.mp { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, .85fr); gap: clamp(28px, 4vw, 56px); align-items: start; margin-top: 46px; }
+.mp-chart canvas { display: block; width: 100%; height: 520px; background: var(--bg2); cursor: crosshair; touch-action: none; }
+.mp-chart #mp-read { color: var(--ink); }
+.mp-ctl { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-top: 1px solid var(--rule); }
+.mp-toggles, .mp-mode { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.tog, .mp-pick { background: none; border: 1px solid var(--rule2); color: var(--dim); font: 12.5px var(--mono); padding: 7px 10px; border-radius: 3px; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
+.tog.on { color: var(--ink); border-color: var(--muted); }
+.tog.on::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 1px; background: var(--c, var(--ink)); vertical-align: 1px; }
+.tog[data-layer="poc"] { --c: var(--lime); }
+.tog[data-layer="vol"] { --c: var(--orange); }
+.tog[data-layer="ib"] { --c: var(--lime); }
+.tog[data-layer="npoc"] { --c: var(--lime); }
+.mp-pick.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mp-mode .btn { margin-left: 6px; }
+.mp-list { margin: 0; border-top: 1px solid var(--ink); }
+.mp-list div { padding: 20px 0; border-bottom: 1px solid var(--rule); }
+.mp-list dt { font-weight: 600; margin-bottom: 6px; }
+.mp-list dd { margin: 0; color: var(--muted); font-size: 15.5px; }
+@media (max-width: 980px) {
+  .mp { grid-template-columns: 1fr; }
+  .mp-chart canvas { height: 420px; }
+  .ts-lockup { align-items: flex-start; }
+}
