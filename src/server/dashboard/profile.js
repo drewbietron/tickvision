@@ -23,10 +23,10 @@ const SESSIONS = [
 const RANGES = [1, 3, 5, 10, 20];
 const PERIODS = [15, 30, 60];
 const LAYERS = [
-  ["va", "Value", "--cyan", "The 70% value area by letters"],
+  ["va", "Value", "--va", "The 70% value area by letters"],
   ["poc", "POC", "--gold", "Point of control: the row with the most letters"],
   ["vpoc", "VPOC", "--magenta", "Volume point of control"],
-  ["vol", "Volume", "--cyan-deep", "Volume at each price"],
+  ["vol", "Volume", "--vol", "Volume at each price"],
   ["ib", "IB", "--ib", "Initial balance: the first hour's range"],
   ["npoc", "Naked", "--gold", "Points of control no later trade has reached"],
 ];
@@ -77,20 +77,20 @@ export function profileView(ctx) {
     });
 
   const C = {
-    cyan: css("--cyan") || "#3fd8ff",
-    deep: css("--cyan-deep") || "#1d8fb3",
-    gold: css("--gold") || "#ffd84a",
-    magenta: css("--magenta") || "#ff6bd6",
-    ib: css("--ib") || "#cfe3ec",
-    ink: css("--ink") || "#e2f5ff",
-    ink2: css("--ink-2") || "#93b5c6",
-    ink3: css("--ink-3") || "#5d7f90",
-    ink4: css("--ink-4") || "#37525f",
-    good: css("--good") || "#38e8a0",
-    bad: css("--bad") || "#ff5470",
-    out: "#6b8fa1",
-    early: "#1a5a78",
-    late: "#c4f4ff",
+    cyan: css("--va") || "#cfcabe",
+    deep: css("--vol") || "#b8502f",
+    gold: css("--gold") || "#d4ff3a",
+    magenta: css("--magenta") || "#ff6a3d",
+    ib: css("--ib") || "#d8d3c7",
+    ink: css("--ink") || "#efeadf",
+    ink2: css("--ink-2") || "#a3a199",
+    ink3: css("--ink-3") || "#686a66",
+    ink4: css("--ink-4") || "#3a3c3a",
+    good: css("--good") || "#d4ff3a",
+    bad: css("--bad") || "#ff6a3d",
+    out: "#7d7f7a",
+    early: "#4a5a1a",
+    late: "#ecffb0",
     mono: css("--mono") || "monospace",
   };
 
@@ -395,7 +395,7 @@ export function profileView(ctx) {
     g.font = `10px ${C.mono}`;
     g.textBaseline = "middle";
     g.textAlign = "left";
-    g.fillStyle = "rgba(3, 9, 15, 0.6)";
+    g.fillStyle = "rgba(11, 12, 14, 0.6)";
     g.fillRect(plotR, headH - 6, geo.axisW, plotBottom - headH + 12);
     g.fillStyle = rgba(C.cyan, 0.25);
     g.fillRect(plotR, headH - 6, 1, plotBottom - headH + 12);
@@ -404,7 +404,7 @@ export function profileView(ctx) {
       const k = Math.round(p / geo.rs);
       if (k % every !== 0) continue;
       const y = yMid(p);
-      g.fillStyle = "rgba(90, 200, 255, 0.045)";
+      g.fillStyle = "rgba(239, 234, 223, 0.045)";
       g.fillRect(12, Math.round(y), plotR - 12, 1);
       g.fillStyle = C.ink3;
       g.fillText(fmtPrice(p, geo.decimals), plotR + 8, y);
@@ -442,7 +442,7 @@ export function profileView(ctx) {
       g.moveTo(12, y);
       g.lineTo(plotR, y);
       g.stroke();
-      axisTag(g, geo, y, fmtPrice(d.last.price, tickDecimals(d.tickSize)), C.cyan, "#021018");
+      axisTag(g, geo, y, fmtPrice(d.last.price, tickDecimals(d.tickSize)), C.cyan, "#08090b");
     }
 
     drawOverlay();
@@ -624,16 +624,16 @@ export function profileView(ctx) {
     const h = st.hover;
     if (!geo || !h) return;
     const y = geo.yRow(h.price);
-    g.fillStyle = "rgba(226, 245, 255, 0.07)";
+    g.fillStyle = "rgba(239, 234, 223, 0.07)";
     g.fillRect(12, y, geo.plotR - 12, geo.rowH);
-    g.fillStyle = "rgba(226, 245, 255, 0.35)";
+    g.fillStyle = "rgba(239, 234, 223, 0.35)";
     g.fillRect(12, Math.round(y + geo.rowH / 2), geo.plotR - 12, 1);
     const col = geo.cols[h.col];
     if (col) {
       g.strokeStyle = rgba(C.cyan, 0.35);
       g.strokeRect(col.x0 + 0.5, geo.headH - 4.5, col.x1 - col.x0, H - geo.headH - geo.footH + 8);
     }
-    axisTag(g, geo, Math.round(y + geo.rowH / 2) + 0.5, fmtPrice(h.price, geo.decimals), C.ink, "#021018");
+    axisTag(g, geo, Math.round(y + geo.rowH / 2) + 0.5, fmtPrice(h.price, geo.decimals), C.ink, "#08090b");
   }
 
   // ---------------------------------------------------------------- hover

@@ -586,6 +586,59 @@ function fitCanvas(canvas) {
   els.forEach((e) => io.observe(e));
 })();
 
+/* ---------- install with an assistant ---------- */
+(() => {
+  const tabs = $$(".ai-tab"); if (!tabs.length) return;
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    tabs.forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); });
+    $$(".ai-pane").forEach((p) => p.classList.toggle("on", p.dataset.aiPane === t.dataset.ai));
+  }));
+  $$(".copy-ai").forEach((btn) => btn.addEventListener("click", async () => {
+    const label = btn.textContent;
+    try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = "Copied. Paste it in Terminal"; }
+    catch { btn.textContent = "Select the text and copy it"; }
+    setTimeout(() => (btn.textContent = label), 2400);
+  }));
+})();
+
+/* ---------- console tour ---------- */
+(() => {
+  const img = $("#tour-img"); if (!img) return;
+  const V = [
+    ["profile", "Profile", "Market profile for any market and session: value area, points of control, volume, initial balance and naked levels, with every number in the readout."],
+    ["edge", "Edge", "How close anything is to an edge, in one paragraph written from the lab's own tests. Your plain-words ideas go in here."],
+    ["price", "Price", "Candles with the levels strategies read, and every decision and trade marked where it happened."],
+    ["trades", "Trades", "Every simulated and real fill, with the strategy, the reason and the result."],
+    ["strategies", "Strategies", "Each strategy's record on unseen data, forward tests and its stage: testing, shadow, or promoted to trade."],
+    ["lab", "Lab", "The search itself: what was tried, what passed, and how high the bar for luck has risen."],
+  ];
+  const tabs = $(".tour-tabs"), cap = $("#tour-cap");
+  tabs.innerHTML = V.map(([k, l], i) => `<button role="tab" data-i="${i}"><b>${i + 1}</b>${l}</button>`).join("");
+  let cur = -1;
+  const show = (i) => {
+    if (i === cur) return; cur = i;
+    const [k, l, c] = V[i];
+    img.classList.add("swap");
+    setTimeout(() => { img.src = `/shots/${k}.jpg?v=8`; img.alt = `Tick Vision console, ${l} view, on demo data`; img.classList.remove("swap"); }, reduce ? 0 : 160);
+    cap.textContent = c;
+    $$(".tour-tabs button").forEach((b, j) => { b.classList.toggle("on", j === i); b.setAttribute("aria-selected", j === i); });
+  };
+  tabs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); });
+  let inView = false, started = false;
+  new IntersectionObserver((es) => {
+    inView = es[0].isIntersecting;
+    if (es[0].isIntersecting && !started) {
+      started = true; show(0);
+      V.forEach(([k]) => { const pre = new Image(); pre.src = `/shots/${k}.jpg?v=8`; });
+    }
+  }, { threshold: 0.05, rootMargin: "600px 0px" }).observe(img);
+  addEventListener("keydown", (e) => {
+    if (!inView || e.metaKey || e.ctrlKey || e.altKey || /input|textarea/i.test(e.target.tagName)) return;
+    const n = +e.key; if (n >= 1 && n <= V.length) show(n - 1);
+  });
+  img.addEventListener("click", () => img.src && window.open(img.src, "_blank", "noopener"));
+})();
+
 /* ---------- copy ---------- */
 $$(".copy").forEach((btn) => btn.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = "Copied"; }

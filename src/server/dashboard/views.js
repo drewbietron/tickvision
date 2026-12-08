@@ -54,16 +54,16 @@ function price(ctx) {
     chart = LC.createChart(box, {
       autoSize: true,
       layout: { background: { type: "solid", color: "transparent" }, textColor: css("--ink-3"), fontFamily: mono, fontSize: 10 },
-      grid: { vertLines: { color: "rgba(90, 200, 255, 0.045)" }, horzLines: { color: "rgba(90, 200, 255, 0.045)" } },
-      rightPriceScale: { borderColor: "rgba(90, 200, 255, 0.22)" },
-      timeScale: { borderColor: "rgba(90, 200, 255, 0.22)", timeVisible: true, secondsVisible: false },
+      grid: { vertLines: { color: "rgba(239, 234, 223, 0.045)" }, horzLines: { color: "rgba(239, 234, 223, 0.045)" } },
+      rightPriceScale: { borderColor: "rgba(239, 234, 223, 0.22)" },
+      timeScale: { borderColor: "rgba(239, 234, 223, 0.22)", timeVisible: true, secondsVisible: false },
       crosshair: {
         mode: 0,
-        vertLine: { color: "rgba(226, 245, 255, 0.3)", labelBackgroundColor: "#0b2536" },
-        horzLine: { color: "rgba(226, 245, 255, 0.3)", labelBackgroundColor: "#0b2536" },
+        vertLine: { color: "rgba(239, 234, 223, 0.3)", labelBackgroundColor: "#1a1d21" },
+        horzLine: { color: "rgba(239, 234, 223, 0.3)", labelBackgroundColor: "#1a1d21" },
       },
     });
-    volume = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "", color: "rgba(29, 143, 179, 0.35)", lastValueVisible: false, priceLineVisible: false });
+    volume = chart.addHistogramSeries({ priceFormat: { type: "volume" }, priceScaleId: "", color: "rgba(143, 168, 42, 0.35)", lastValueVisible: false, priceLineVisible: false });
     volume.priceScale().applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
     candles = chart.addCandlestickSeries({
       upColor: css("--good"), downColor: css("--bad"), wickUpColor: css("--good"), wickDownColor: css("--bad"), borderVisible: false,
@@ -99,7 +99,7 @@ function price(ctx) {
       const following = changedSymbol || chart.timeScale().scrollPosition() > -3;
       st.key = key;
       candles.setData(d.bars.map((b) => ({ time: shift(b.t), open: b.o, high: b.h, low: b.l, close: b.c })));
-      volume.setData(d.bars.map((b) => ({ time: shift(b.t), value: b.v, color: b.c >= b.o ? "rgba(56, 232, 160, 0.22)" : "rgba(255, 84, 112, 0.22)" })));
+      volume.setData(d.bars.map((b) => ({ time: shift(b.t), value: b.v, color: b.c >= b.o ? "rgba(212, 255, 58, 0.22)" : "rgba(255, 106, 61, 0.22)" })));
       const first = d.bars[0]?.t ?? 0;
       const bucket = st.tf === "1m" ? 60_000 : 300_000;
       const markers = [];
@@ -124,8 +124,8 @@ function price(ctx) {
     const keys = [];
     if (prior) {
       add(prior.value.poc, css("--gold"), "pPOC");
-      add(prior.value.vah, "rgba(63, 216, 255, 0.7)", "pVAH");
-      add(prior.value.val, "rgba(63, 216, 255, 0.7)", "pVAL");
+      add(prior.value.vah, "rgba(212, 255, 58, 0.7)", "pVAH");
+      add(prior.value.val, "rgba(212, 255, 58, 0.7)", "pVAL");
       keys.push(["--gold", `Prior RTH POC ${px(prior.value.poc)}`], ["--cyan", `Prior value ${px(prior.value.val)}–${px(prior.value.vah)}`]);
     }
     const open = d.trades.find((t) => t.status === "open");
@@ -171,7 +171,7 @@ function decisions(ctx) {
     const f = st.funnel;
     if (!f) return;
     const top = Math.max(1, f.stages[0].n);
-    const ramp = ["#a6ecff", "#6fdfff", "#3fd8ff", "#1fa6cc", "#177e9c"];
+    const ramp = ["#ecffb0", "#e0ff7a", "#d4ff3a", "#a8cc2e", "#7f9a22"];
     funnelBox.replaceChildren(
       el("div", { class: "tile-note", style: { marginBottom: "10px" }, text: `Trading day ${f.day}` }),
       ...f.stages.map((s, i) =>
@@ -658,10 +658,10 @@ function lab(ctx) {
         svg("text", { x: x(v), y: H - 5, class: "axis", "text-anchor": "middle", text: pct(v) })
       );
     }
-    root.appendChild(svg("line", { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: "rgba(226,245,255,0.3)", "stroke-width": 1 }));
+    root.appendChild(svg("line", { x1: x(0), y1: y(0), x2: x(1), y2: y(1), stroke: "rgba(239, 234, 223, 0.3)", "stroke-width": 1 }));
     const maxN = Math.max(...bins.map((b) => b.n));
     for (const b of bins) {
-      const dot = svg("circle", { cx: x(b.meanP), cy: y(b.winRate), r: 3 + 6 * Math.sqrt(b.n / maxN), fill: "rgba(63,216,255,0.55)", stroke: css("--cyan") });
+      const dot = svg("circle", { cx: x(b.meanP), cy: y(b.winRate), r: 3 + 6 * Math.sqrt(b.n / maxN), fill: "rgba(212, 255, 58, 0.55)", stroke: css("--cyan") });
       dot.addEventListener("mousemove", (e) => showTip(e.clientX, e.clientY, `${pct(b.lo)}–${pct(b.hi)}`, [
         { name: "Predicted", value: pct(b.meanP, 1) }, { name: "Won", value: pct(b.winRate, 1) }, { name: "Avg R", value: rMult(b.avgR) }, { name: "Cases", value: String(b.n) },
       ]));

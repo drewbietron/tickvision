@@ -163,7 +163,7 @@ export function askConsole({ prefs, remember }) {
 
   function colorOf(state) {
     const name = STATE_COLOR[state] ?? "--cyan";
-    if (!viz.colors[name]) viz.colors[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#3fd8ff";
+    if (!viz.colors[name]) viz.colors[name] = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#d4ff3a";
     return viz.colors[name];
   }
 
@@ -336,7 +336,7 @@ export function askConsole({ prefs, remember }) {
     "div",
     { class: "vx", role: "dialog", "aria-modal": "true", "aria-label": "Voice", hidden: true },
     el("div", { class: "vx-top" },
-      el("div", { class: "vx-brand" }, "MARKET", el("b", { text: "·" }), "AI", el("span", { class: "vx-brand-sub", text: "VOICE" })),
+      el("div", { class: "vx-brand" }, "Tick Vision", el("span", { class: "vx-brand-sub", text: "VOICE" })),
       meta,
       el("div", { class: "vx-tools" }, voiceSelect, previewBtn, muteBtn)),
     el("div", { class: "vx-stage" }, canvas, el("div", { class: "vx-status" }, stateEl, hintEl)),

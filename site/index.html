@@ -14,7 +14,7 @@
   <meta property="og:description" content="Describe a trade idea in plain words. Tick Vision writes the rules, backtests them, checks for luck, and promotes what holds up to trade automatically on your Topstep account. Free, open source, runs on your Mac. Not financial advice." />
   <meta property="og:image" content="https://www.tickvision.com/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -30,8 +30,8 @@
     </a>
     <nav aria-label="Main">
       <a href="#example">Example</a>
+      <a href="#console">Console</a>
       <a href="#profile">Profile</a>
-      <a href="#random">Luck test</a>
       <a href="#topstep">Topstep</a>
       <a href="#faq">FAQ</a>
       <a href="https://github.com/drewbietron/tickvision">GitHub</a>
@@ -61,7 +61,7 @@
           <a class="btn btn-line" href="#example">See it work, step by step</a>
         </div>
         <div class="hero-meta">
-          <span class="works">Works with <img src="/topstep-logo.png?v=7" alt="Topstep" width="106" height="32" /></span>
+          <span class="works">Works with <img src="/topstep-logo.png?v=8" alt="Topstep" width="106" height="32" /></span>
           <span>Free and open source. Runs on your Mac. More brokers coming soon.</span>
         </div>
       </div>
@@ -76,7 +76,7 @@
       <div class="manifest">
         <div class="item">
           <div class="item-n">1</div>
-          <img class="ts-logo" src="/topstep-logo.png?v=7" alt="Topstep" width="120" height="36" loading="lazy" />
+          <img class="ts-logo" src="/topstep-logo.png?v=8" alt="Topstep" width="120" height="36" loading="lazy" />
           <h3>Topstep, with TopstepX API access</h3>
           <p>Tick Vision trades your own Practice, Combine and Express Funded accounts through the TopstepX API, a paid add-on you subscribe to yourself. Topstep is the only firm supported today. More brokers and prop firms are on the way.</p>
           <p class="status ok">Supported today</p>
@@ -124,9 +124,47 @@ cd ~/tickvision &amp;&amp; bun install
 bun run setup</pre>
       </details>
       <div class="install-foot">
-        <p><strong>Using Claude Code?</strong> Open the <code>tickvision</code> folder in it and say <em>"set this up for me."</em> The repo includes instructions it follows, including what it must never do.</p>
+        <p><strong>Rather your AI did it?</strong> <a href="#ai">Copy one command</a> that opens Claude Code or Codex with the setup already written. The repo includes rules it follows, including what it must never do.</p>
         <p><strong>Price history is bring-your-own.</strong> To backtest past years, <code>bun run import-history</code> buys it with your own <a href="https://databento.com">Databento</a> key and shows the price first. New accounts come with $125 of credit.</p>
         <p>Full walkthrough: <a href="https://github.com/drewbietron/tickvision/blob/master/docs/SETUP.md">docs/SETUP.md</a></p>
+      </div>
+    </section>
+
+
+    <!-- AI INSTALL -->
+    <section id="ai" class="block ai">
+      <div class="ai-copy">
+        <h2>Or let your AI install it.</h2>
+        <p>Tick Vision isn't an app you download or a service we run. It's source code that sets itself up on your Mac, so Claude Code, Codex or any coding assistant can read every line before running it. You can too.</p>
+        <p>The repository tells assistants the rules: never type your keys for you, never pick your accounts, never turn on live trading, never run it on a server.</p>
+        <ul class="ai-points">
+          <li><span>No installer binary.</span> Plain code from GitHub, under the MIT license.</li>
+          <li><span>No Tick Vision cloud.</span> Your keys, data and trades stay on your Mac.</li>
+          <li><span>Nothing hidden.</span> What your assistant reads is exactly what runs.</li>
+        </ul>
+      </div>
+      <div class="ai-card card hud">
+        <div class="ai-tabs" role="tablist" aria-label="Assistant">
+          <button class="ai-tab on" role="tab" aria-selected="true" data-ai="0">Claude Code</button>
+          <button class="ai-tab" role="tab" aria-selected="false" data-ai="1">Codex</button>
+          <button class="ai-tab" role="tab" aria-selected="false" data-ai="2">Any assistant</button>
+        </div>
+        <div class="ai-pane on" data-ai-pane="0">
+          <p class="ai-how">Paste into Terminal. It opens Claude Code with the job already written.</p>
+          <pre class="ai-cmd" id="ai-cmd-0">claude &quot;Set up Tick Vision for me from https://github.com/drewbietron/tickvision. Clone it to ~/tickvision, then read CLAUDE.md, DISCLAIMER.md and docs/SETUP.md and follow them. Start with the free demo. Ask before installing anything, and let me type my own keys.&quot;</pre>
+          <button class="btn btn-primary btn-sm copy-ai" type="button" data-copy="claude &quot;Set up Tick Vision for me from https://github.com/drewbietron/tickvision. Clone it to ~/tickvision, then read CLAUDE.md, DISCLAIMER.md and docs/SETUP.md and follow them. Start with the free demo. Ask before installing anything, and let me type my own keys.&quot;">Copy command</button>
+        </div>
+        <div class="ai-pane" data-ai-pane="1">
+          <p class="ai-how">Paste into Terminal. It opens Codex with the job already written.</p>
+          <pre class="ai-cmd">codex &quot;Set up Tick Vision for me from https://github.com/drewbietron/tickvision. Clone it to ~/tickvision, then read AGENTS.md, DISCLAIMER.md and docs/SETUP.md and follow them. Start with the free demo. Ask before installing anything, and let me type my own keys.&quot;</pre>
+          <button class="btn btn-primary btn-sm copy-ai" type="button" data-copy="codex &quot;Set up Tick Vision for me from https://github.com/drewbietron/tickvision. Clone it to ~/tickvision, then read AGENTS.md, DISCLAIMER.md and docs/SETUP.md and follow them. Start with the free demo. Ask before installing anything, and let me type my own keys.&quot;">Copy command</button>
+        </div>
+        <div class="ai-pane" data-ai-pane="2">
+          <p class="ai-how">Paste this into any coding assistant that can run commands on your Mac.</p>
+          <pre class="ai-cmd">Set up Tick Vision for me from https://github.com/drewbietron/tickvision. Clone it to ~/tickvision, then read AGENTS.md, DISCLAIMER.md and docs/SETUP.md and follow them. Start with the free demo. Ask before installing anything, and let me type my own keys.</pre>
+          <button class="btn btn-primary btn-sm copy-ai" type="button" data-copy="Set up Tick Vision for me from https://github.com/drewbietron/tickvision. Clone it to ~/tickvision, then read AGENTS.md, DISCLAIMER.md and docs/SETUP.md and follow them. Start with the free demo. Ask before installing anything, and let me type my own keys.">Copy prompt</button>
+        </div>
+        <p class="fine">Your assistant will still ask you to approve each command. Keys go into Tick Vision's own prompts, never into the chat.</p>
       </div>
     </section>
 
@@ -229,6 +267,24 @@ bun run setup</pre>
       </div>
     </section>
 
+
+    <!-- CONSOLE TOUR -->
+    <section id="console" class="block tour">
+      <h2 class="h-split">The console, on your Mac.<span>One screen that reads the whole system: today's numbers against your limits, every market, and a view per subject. Press 1 to 6 here, the same keys the console uses.</span></h2>
+      <div class="tour-frame hud">
+        <div class="tour-bar">
+          <div class="tour-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="tour-tabs" role="tablist" aria-label="Console views"></div>
+          <span class="tour-url">127.0.0.1:4317</span>
+        </div>
+        <div class="tour-shot">
+          <img id="tour-img" alt="" width="1600" height="1000" />
+        </div>
+        <p class="tour-cap" id="tour-cap"></p>
+      </div>
+      <p class="fine">Screenshots of the included demo, on made-up prices. Nothing shown is a real result.</p>
+    </section>
+
     <!-- MARKET PROFILE -->
     <section id="profile" class="block profile">
       <h2 class="h-split">Read the auction, not just the candles.<span>Tick Vision is a charting console too. Its market profile view draws every session as time at price, from your broker's live feed, so you can use it to study markets whether or not a strategy ever trades.</span></h2>
@@ -291,7 +347,7 @@ bun run setup</pre>
     <section id="topstep" class="block topstep">
       <div class="ts-head">
         <h2 class="h-split">Built for Topstep accounts.<span>Through the TopstepX API, under Topstep's rules.</span></h2>
-        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=7" alt="Topstep" width="200" height="60" loading="lazy" /></div>
+        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=8" alt="Topstep" width="200" height="60" loading="lazy" /></div>
       </div>
       <div class="ts-grid">
         <p class="ts-lede">
@@ -367,6 +423,6 @@ bun run setup</pre>
     </div>
   </footer>
 
-  <script src="/main.js?v=7" defer></script>
+  <script src="/main.js?v=8" defer></script>
 </body>
 </html>
