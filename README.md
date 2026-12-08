@@ -57,13 +57,26 @@ in [ARCHITECTURE](docs/ARCHITECTURE.md).
 
 ## Quick start
 
+On a Mac, one line installs Bun (if needed) and Tick Vision into
+`~/tickvision`. It asks for no keys and starts nothing
+([read the script](site/install.sh)):
+
+```bash
+curl -fsSL https://tickvision.com/install.sh | bash
+```
+
 Look around first, with made-up prices, no keys and no cost:
+
+```bash
+cd ~/tickvision && bun run demo            # dashboard at http://127.0.0.1:4317
+```
+
+Or by hand:
 
 ```bash
 curl -fsSL https://bun.sh/install | bash   # installs Bun
 git clone https://github.com/drewbietron/tickvision && cd tickvision
 bun install
-bun run demo                               # dashboard at http://127.0.0.1:4317
 ```
 
 To use it on real prices:

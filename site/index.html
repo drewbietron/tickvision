@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tick Vision: test your futures strategies like you mean it</title>
+  <title>Tick Vision: describe a futures strategy, test it, let it trade on Topstep</title>
   <meta name="description" content="Tick Vision is a free, open-source lab for futures traders. Describe a strategy in plain words, backtest it on years of history, see whether it survives the checks, follow it forward on live prices, and run it on your own Topstep account only if you choose." />
   <meta name="theme-color" content="#0b0c0e" />
   <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
   <link rel="canonical" href="https://www.tickvision.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.tickvision.com/" />
-  <meta property="og:title" content="Tick Vision: test your futures strategies like you mean it" />
-  <meta property="og:description" content="Free, open-source backtesting and forward testing for your own futures strategies. Runs on your Mac. Not financial advice." />
+  <meta property="og:title" content="Tick Vision: describe a futures strategy, test it, let it trade on Topstep" />
+  <meta property="og:description" content="Describe a trade idea in plain words. Tick Vision writes the rules, backtests them, checks for luck, and promotes what holds up to trade automatically on your Topstep account. Free, open source, runs on your Mac. Not financial advice." />
   <meta property="og:image" content="https://www.tickvision.com/og.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body>
   <div class="progress" aria-hidden="true"><span id="progress"></span></div>
@@ -44,20 +44,26 @@
     <section class="hero">
       <canvas id="tape" aria-hidden="true"></canvas>
       <div class="hero-inner">
-        <h1>Your strategy.<br />Every tick.<br /><em>No illusions.</em></h1>
+        <h1>Describe it. Test it.<br /><em>Let it trade.</em></h1>
         <p class="lede">
-          Describe a futures strategy in plain words. Tick Vision turns it into
-          rules, backtests it on years of history, and tells you whether it
-          survived or got lucky. Strategies that keep proving themselves on live
-          prices can be promoted to trade automatically on your own account,
-          if you switch that on. And it reads the market for you too, with
-          <a href="#profile">market profile charts</a> on every session.
+          A quant and an engineer, working on your Mac. Say a trade idea in plain
+          words and Tick Vision writes the rules, backtests them and checks for luck.
+          What holds up on live prices can be promoted to trade automatically on
+          your Topstep account.
         </p>
+        <ol class="pipeline" aria-label="How it works">
+          <li><b>Describe</b><span>"Buy the opening-range break on NQ when volume runs hot."</span></li>
+          <li><b>Test</b><span>Written as rules, backtested, then checked for luck and overfitting.</span></li>
+          <li><b>Promote</b><span>It forward-tests on live prices, then places the orders itself.</span></li>
+        </ol>
         <div class="cta-row">
-          <a class="btn btn-primary" href="#install">Install it free</a>
-          <a class="btn btn-line" href="#example">Walk through an example</a>
+          <a class="btn btn-primary" href="#install">Install with one line</a>
+          <a class="btn btn-line" href="#example">See it work, step by step</a>
         </div>
-        <p class="hero-meta">Open source, MIT. Runs on your Mac. Works with Topstep today; more brokers to come.</p>
+        <div class="hero-meta">
+          <span class="works">Works with <img src="/topstep-logo.png?v=7" alt="Topstep" width="106" height="32" /></span>
+          <span>Free and open source. Runs on your Mac. More brokers coming soon.</span>
+        </div>
       </div>
       <div class="readout" id="readout" aria-hidden="true">
         <span>RANDOM WALK</span><span id="ro-bar">—</span><span id="ro-ohlc">move over the chart</span>
@@ -70,7 +76,7 @@
       <div class="manifest">
         <div class="item">
           <div class="item-n">1</div>
-          <img class="ts-logo" src="/topstep-logo.png?v=6" alt="Topstep" width="120" height="36" loading="lazy" />
+          <img class="ts-logo" src="/topstep-logo.png?v=7" alt="Topstep" width="120" height="36" loading="lazy" />
           <h3>Topstep, with TopstepX API access</h3>
           <p>Tick Vision trades your own Practice, Combine and Express Funded accounts through the TopstepX API, a paid add-on you subscribe to yourself. Topstep is the only firm supported today. More brokers and prop firms are on the way.</p>
           <p class="status ok">Supported today</p>
@@ -92,34 +98,31 @@
 
     <!-- INSTALL -->
     <section id="install" class="block install">
-      <h2 class="h-split">Install it in five steps.<span>Open Terminal on your Mac and paste these in order. The first four get you a working demo on made-up prices, with no keys and no cost.</span></h2>
+      <h2 class="h-split">Install it with one line.<span>Open Terminal on your Mac, paste this, press return. It installs Bun if you need it, downloads Tick Vision to <code>~/tickvision</code> and gets it ready. No keys, no settings changed, nothing started.</span></h2>
       <ol class="install-steps">
-        <li>
+        <li class="first">
           <div class="is-n">1</div>
-          <div class="is-body"><h3>Install Bun</h3><p>The runtime Tick Vision is written for. One line, from bun.sh.</p></div>
-          <div class="cmd"><code>curl -fsSL https://bun.sh/install | bash</code><button class="copy" type="button" data-copy="curl -fsSL https://bun.sh/install | bash">Copy</button></div>
+          <div class="is-body"><h3>Install</h3><p>Bun, Tick Vision and its packages. Want to read it first? <a href="/install.sh">Here's the script</a>, about fifty lines.</p></div>
+          <div class="cmd"><code>curl -fsSL https://tickvision.com/install.sh | bash</code><button class="copy" type="button" data-copy="curl -fsSL https://tickvision.com/install.sh | bash">Copy</button></div>
         </li>
         <li>
           <div class="is-n">2</div>
-          <div class="is-body"><h3>Download Tick Vision</h3><p>Puts it in a folder called <code>tickvision</code> and moves you into it.</p></div>
-          <div class="cmd"><code>git clone https://github.com/drewbietron/tickvision &amp;&amp; cd tickvision</code><button class="copy" type="button" data-copy="git clone https://github.com/drewbietron/tickvision &amp;&amp; cd tickvision">Copy</button></div>
-        </li>
-        <li>
-          <div class="is-n">3</div>
-          <div class="is-body"><h3>Install its packages</h3><p>Takes a few seconds.</p></div>
-          <div class="cmd"><code>bun install</code><button class="copy" type="button" data-copy="bun install">Copy</button></div>
-        </li>
-        <li>
-          <div class="is-n">4</div>
-          <div class="is-body"><h3>Try the demo</h3><p>Made-up prices and a placeholder AI. Then open <code>http://127.0.0.1:4317</code> in your browser.</p></div>
-          <div class="cmd"><code>bun run demo</code><button class="copy" type="button" data-copy="bun run demo">Copy</button></div>
+          <div class="is-body"><h3>Try it free</h3><p>Made-up prices, no accounts. Then open <code>http://127.0.0.1:4317</code>.</p></div>
+          <div class="cmd"><code>cd ~/tickvision &amp;&amp; bun run demo</code><button class="copy" type="button" data-copy="cd ~/tickvision &amp;&amp; bun run demo">Copy</button></div>
         </li>
         <li class="last">
-          <div class="is-n">5</div>
-          <div class="is-body"><h3>Connect it for real</h3><p>Asks for your TopstepX API key, the accounts it may touch and your OpenRouter key, one step at a time, then starts in the background. Simulated fills until you type <code>live</code>.</p></div>
-          <div class="cmd"><code>bun run setup</code><button class="copy" type="button" data-copy="bun run setup">Copy</button></div>
+          <div class="is-n">3</div>
+          <div class="is-body"><h3>Connect Topstep</h3><p>Asks for your TopstepX API key, the accounts it may touch and your OpenRouter key, then runs in the background. Simulated fills until you type <code>live</code>.</p></div>
+          <div class="cmd"><code>cd ~/tickvision &amp;&amp; bun run setup</code><button class="copy" type="button" data-copy="cd ~/tickvision &amp;&amp; bun run setup">Copy</button></div>
         </li>
       </ol>
+      <details class="manual">
+        <summary>Rather do it by hand?</summary>
+        <pre class="code">curl -fsSL https://bun.sh/install | bash
+git clone https://github.com/drewbietron/tickvision ~/tickvision
+cd ~/tickvision &amp;&amp; bun install
+bun run setup</pre>
+      </details>
       <div class="install-foot">
         <p><strong>Using Claude Code?</strong> Open the <code>tickvision</code> folder in it and say <em>"set this up for me."</em> The repo includes instructions it follows, including what it must never do.</p>
         <p><strong>Price history is bring-your-own.</strong> To backtest past years, <code>bun run import-history</code> buys it with your own <a href="https://databento.com">Databento</a> key and shows the price first. New accounts come with $125 of credit.</p>
@@ -288,7 +291,7 @@
     <section id="topstep" class="block topstep">
       <div class="ts-head">
         <h2 class="h-split">Built for Topstep accounts.<span>Through the TopstepX API, under Topstep's rules.</span></h2>
-        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=6" alt="Topstep" width="200" height="60" loading="lazy" /></div>
+        <div class="ts-lockup"><span>Works with</span><img src="/topstep-logo.png?v=7" alt="Topstep" width="200" height="60" loading="lazy" /></div>
       </div>
       <div class="ts-grid">
         <p class="ts-lede">
@@ -364,6 +367,6 @@
     </div>
   </footer>
 
-  <script src="/main.js?v=6" defer></script>
+  <script src="/main.js?v=7" defer></script>
 </body>
 </html>

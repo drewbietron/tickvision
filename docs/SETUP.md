@@ -38,20 +38,30 @@ No keys, no cost, nothing sent anywhere.
 
 ## Install
 
-Open the Terminal app and paste these one at a time:
+Open the Terminal app and paste this. It installs Bun (which runs the
+engine) if you don't have it, downloads Tick Vision into `~/tickvision`
+and installs its packages. It asks for no keys and starts nothing
+([the script](../site/install.sh)):
 
 ```bash
-curl -fsSL https://bun.sh/install | bash      # installs Bun, which runs the engine
+curl -fsSL https://tickvision.com/install.sh | bash
 ```
 
-Close Terminal and open it again, then:
+If it says Bun was just installed, close Terminal and open it again. Then:
 
 ```bash
-git clone https://github.com/drewbietron/tickvision
-cd tickvision
-bun install
-bun run setup
+cd ~/tickvision && bun run setup
 ```
+
+<details><summary>Or do it by hand</summary>
+
+```bash
+curl -fsSL https://bun.sh/install | bash      # then reopen Terminal
+git clone https://github.com/drewbietron/tickvision ~/tickvision
+cd ~/tickvision && bun install && bun run setup
+```
+
+</details>
 
 `bun run setup` goes through five steps and explains each. Nothing is
 chosen for you.
